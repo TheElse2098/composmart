@@ -299,6 +299,19 @@ test('matériel : un onglet montre sa fiche et cache les autres', async () => {
   assert.ok(page.querySelector('.no-compost-fixed'), 'l’encadré « à ne jamais composter » reste, quel que soit l’onglet');
 });
 
+test('matériel : la note sur la région d’Ecosia mène à ses paramètres, sans lancer de recherche', async () => {
+  /** @type {any[][]} */
+  const ouvertures = [];
+  /** @type {any} */ (globalThis).open = (/** @type {any[]} */ ...args) => { ouvertures.push(args); };
+  const page = await monter(MATERIEL);
+  const lien = page.querySelector('.note-achat a');
+  assert.ok(lien, 'la note est sur la page');
+  assert.ok(!page.querySelector('.tab-content .note-achat'), 'une seule note, hors des onglets : visible partout');
+  assert.deepEqual([lien.getAttribute('href'), lien.getAttribute('target'), lien.getAttribute('rel')], ['https://www.ecosia.org/settings', '_blank', 'noopener']);
+  lien.click();
+  assert.equal(ouvertures.length, 0, 'ce n’est pas une fiche : pas de recherche Ecosia');
+});
+
 test('matériel : seules les fiches achetables ouvrent une recherche, dans un nouvel onglet', async () => {
   /** @type {any[][]} */
   const ouvertures = [];

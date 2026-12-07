@@ -3,7 +3,8 @@
 
    Tout le contenu est écrit dans la page (c'est du texte) : quatre onglets
    (compost en bac, lombricomposteur, point d'apport, commun), leurs fiches,
-   et l'encadré « à ne jamais composter ». Ce composant n'ajoute que deux
+   la note sur la région d'Ecosia et l'encadré « à ne jamais composter ».
+   Ce composant n'ajoute que deux
    comportements :
      - les onglets : un clic montre la fiche correspondante ;
      - les fiches d'un objet qui s'achète (prix ni « Gratuit » ni « — ») :

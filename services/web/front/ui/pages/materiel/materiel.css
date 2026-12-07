@@ -25,6 +25,7 @@ cs-materiel {
   --materiel-fiche-ombre-survol: 0 4px 16px rgba(30, 110, 62, 0.18);
   --materiel-titre: #1a3a25;
   --materiel-desc: #4a7a5a;
+  --materiel-lien: #1e6e3e;
 
   --materiel-astuce-fond: linear-gradient(135deg, #e8f5e9, #c8e6c9);
   --materiel-astuce-bord: #1e6e3e;
@@ -50,6 +51,7 @@ html.dark cs-materiel {
   --materiel-fiche-ombre-survol: 0 2px 10px rgba(0, 0, 0, 0.35);
   --materiel-titre: #c8e6d4;
   --materiel-desc: #7ab88e;
+  --materiel-lien: #52b788;
 
   --materiel-astuce-fond: linear-gradient(135deg, #1e2d22, #243328);
   --materiel-astuce-bord: #2d9959;
@@ -81,6 +83,11 @@ cs-materiel .tab-content { display: none; }
 cs-materiel .tab-content.active { display: block; }
 cs-materiel .tip-box,
 cs-materiel .no-compost-box { grid-column: 1 / -1; }
+
+/* Note sur la boutique Ecosia, au-dessus des fiches : discrète, pas un encadré
+   qui ferait concurrence aux astuces. */
+cs-materiel .note-achat { font-size: 0.78rem; color: var(--materiel-desc); font-weight: 600; line-height: 1.4; margin: 0 0 14px; }
+cs-materiel .note-achat a { color: var(--materiel-lien); font-weight: 800; }
 
 /* Titre d'une partie */
 cs-materiel .sec-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; margin-top: 6px; }
