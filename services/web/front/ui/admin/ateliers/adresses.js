@@ -3,16 +3,11 @@
 
    Les pages migrées vivent provisoirement sous /evenements-admin/v2, à côté
    des anciennes, jusqu'à la bascule (phase 10e) : ADRESSE_ATELIERS redevient
-   alors '/evenements-admin', et c'est la seule ligne à changer. La console
-   de suivi n'est pas encore migrée (phase 10c) : ses liens visent la page en
-   service.
+   alors '/evenements-admin', et c'est la seule ligne à changer.
    ============================================================================ */
 
 /** Racine des pages migrées. */
 export const ADRESSE_ATELIERS = '/evenements-admin/v2';
-
-/** Racine des pages en service. */
-const ADRESSE_EN_SERVICE = '/evenements-admin';
 
 export const ADRESSES = Object.freeze({
   liste: ADRESSE_ATELIERS,
@@ -25,5 +20,5 @@ export const ADRESSES = Object.freeze({
   /** Le déroulé propre à un événement, dans le même éditeur. @param {number | string} id */
   deroule: (id) => ADRESSE_ATELIERS + '/' + encodeURIComponent(String(id)) + '/deroule',
   /** La console de suivi d'un événement. @param {number | string} id */
-  suivi: (id) => ADRESSE_EN_SERVICE + '/' + encodeURIComponent(String(id)),
+  suivi: (id) => ADRESSE_ATELIERS + '/' + encodeURIComponent(String(id)),
 });

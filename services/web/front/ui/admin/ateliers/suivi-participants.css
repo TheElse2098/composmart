@@ -1,6 +1,36 @@
 /* ============================================================================
    suivi-participants.css — <cs-admin-suivi-participants> : l'onglet
-   Participants. Cartes et listes viennent de la console (suivi.css).
+   Participants — formulaire des équipes, choix de l'équipe d'un participant.
+   Cartes et listes viennent de la console (suivi.css), les champs et
+   boutons de ateliers.css.
    ============================================================================ */
 
-cs-admin-suivi-participants { display: block; }
+cs-admin-suivi-participants {
+  display: block;
+
+  --sp-champ-fond: #f7fbf8;
+  --sp-champ-bord: #c8dfc8;
+  --sp-sup-fond: #fdecea;
+  --sp-sup-texte: #c0392b;
+}
+html.dark cs-admin-suivi-participants {
+  --sp-champ-fond: #1e2d22;
+  --sp-champ-bord: #2d4030;
+  --sp-sup-fond: #3d1a1a;
+  --sp-sup-texte: #ef9a9a;
+}
+
+cs-admin-suivi-participants [hidden] { display: none; }
+cs-admin-suivi-participants .rep-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+cs-admin-suivi-participants .rep-row input {
+  flex: 1; min-width: 0; padding: 8px 11px; border: 1.5px solid var(--sp-champ-bord); border-radius: 9px; outline: none;
+  background: var(--sp-champ-fond); color: var(--texte); font-family: inherit; font-size: 0.88rem;
+}
+cs-admin-suivi-participants .rep-row input:focus { border-color: var(--accent); }
+cs-admin-suivi-participants .rep-row .sup { background: var(--sp-sup-fond); color: var(--sp-sup-texte); }
+cs-admin-suivi-participants .definition-valider,
+cs-admin-suivi-participants .repartir { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+cs-admin-suivi-participants .choix-equipe {
+  padding: 5px 8px; border: 1.5px solid var(--sp-champ-bord); border-radius: 8px;
+  background: var(--sp-champ-fond); color: var(--texte); font-family: inherit; font-size: 0.84rem;
+}

@@ -15,8 +15,6 @@ cs-admin-suivi {
   --su-onglet-texte: #4a7a5a;
   --su-onglet-actif: #1e6e3e;
   --su-courante: #1e6e3e;
-  --su-avis-fond: #fff3e0;
-  --su-avis-texte: #8a5300;
   --su-prevu-fond: #fff3e0;    --su-prevu-texte: #b26a00;
   --su-ouvert-fond: #e8f5e9;   --su-ouvert-texte: #1e6e3e;
   --su-cours-fond: #e3f2fd;    --su-cours-texte: #1565c0;
@@ -31,8 +29,6 @@ html.dark cs-admin-suivi {
   --su-ligne-texte: #c8e6d4;
   --su-onglet-texte: #7ab88e;
   --su-onglet-actif: #2d9959;
-  --su-avis-fond: #2e2410;
-  --su-avis-texte: #e8b931;
   --su-prevu-fond: #2e2410;    --su-prevu-texte: #e8b931;
   --su-cours-fond: #16283d;    --su-cours-texte: #7ab3e6;
   --su-termine-fond: #241b3d;  --su-termine-texte: #b39ddb;
@@ -44,11 +40,6 @@ html.dark cs-admin-suivi {
 cs-admin-suivi .hero { display: none; }
 cs-admin-suivi .page-content { max-width: 900px; padding: 18px 16px; }
 cs-admin-suivi [hidden] { display: none; }
-cs-admin-suivi .suivi-avis {
-  margin-bottom: 14px; padding: 10px 13px; border-radius: 10px;
-  background: var(--su-avis-fond); color: var(--su-avis-texte); font-size: 0.85rem; font-weight: 700;
-}
-cs-admin-suivi .suivi-avis a { color: inherit; }
 
 /* ── Carte d'accueil : code, QR, lien ── */
 cs-admin-suivi .join-card {
@@ -76,6 +67,18 @@ cs-admin-suivi .join-statut.termine { background: var(--su-termine-fond); color:
 cs-admin-suivi .join-statut.annule { background: var(--su-annule-fond); color: var(--su-annule-texte); }
 cs-admin-suivi .join-statut.supprime { background: var(--su-sup-fond); color: var(--su-sup-texte); }
 cs-admin-suivi .lecture-seule-msg { margin-top: 12px; color: #888; font-size: 0.82rem; font-weight: 700; }
+cs-admin-suivi .join-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+cs-admin-suivi .join-actions:empty { display: none; }
+cs-admin-suivi .btn-vert { background: var(--su-ouvert-fond); color: var(--su-ouvert-texte); }
+cs-admin-suivi .btn-orange { background: var(--su-annule-fond); color: var(--su-annule-texte); }
+cs-admin-suivi .btn-rouge { background: var(--su-sup-fond); color: var(--su-sup-texte); }
+cs-admin-suivi .btn-vert,
+cs-admin-suivi .btn-orange,
+cs-admin-suivi .btn-rouge {
+  padding: 10px 20px; border: none; border-radius: 50px; cursor: pointer;
+  font-family: var(--police-titre); font-size: 0.85rem; font-weight: 800;
+}
+cs-admin-suivi .join-actions button:disabled { opacity: 0.45; cursor: default; }
 
 /* ── Onglets ── */
 cs-admin-suivi .suivi-onglets { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
@@ -116,8 +119,8 @@ cs-admin-suivi a.btn-p { display: inline-block; text-decoration: none; }
    ce qui ne sert qu'à l'animateur. */
 cs-admin-suivi.projection { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; }
 cs-admin-suivi.projection .liens,
-cs-admin-suivi.projection .suivi-avis,
 cs-admin-suivi.projection .msg-page,
+cs-admin-suivi.projection .join-actions,
 cs-admin-suivi.projection .suivi-onglets { display: none; }
 cs-admin-suivi.projection .page-content { max-width: none; padding: 0; }
 cs-admin-suivi.projection .join-card { margin: 2vh auto 0; max-width: 900px; }

@@ -234,10 +234,15 @@ ponctuels: {}
 # ── Ingress (Traefik + cert-manager) ──────────────────────────────────────
 ingress:
   host: ""                 # vide = toutes les adresses (accès par IP possible)
+  # Adresse officielle du site : http://… et www.… y sont redirigés (301).
+  # Vide = aucune redirection (cluster de test local).
+  domaine: composmart.fr
   clusterIssuer: letsencrypt-prod
   tls:
     enabled: true
-    hosts: [composmart.fr]
+    # Le certificat doit couvrir www, sinon https://www.… affiche une erreur
+    # AVANT que la redirection puisse avoir lieu.
+    hosts: [composmart.fr, www.composmart.fr]
     secretName: composmart-tls
   # Ordre important : du plus spécifique au catch-all « / ».
   routes:

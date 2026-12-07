@@ -1,10 +1,37 @@
+{{- $domaine := .Values.ingress.domaine }}
+{{- /* Groupe d'API des CRD Traefik : traefik.io (Traefik ≥ 2.10, k3s récents),
+       repli sur l'ancien traefik.containo.us si c'est le seul présent. */}}
+{{- $apiTraefik := "traefik.io/v1alpha1" }}
+{{- if and (not (.Capabilities.APIVersions.Has "traefik.io/v1alpha1/Middleware")) (.Capabilities.APIVersions.Has "traefik.containo.us/v1alpha1/Middleware") }}
+{{- $apiTraefik = "traefik.containo.us/v1alpha1" }}
+{{- end }}
+{{- if $domaine }}
+# Adresse officielle : http://domaine, http://www.domaine et https://www.domaine
+# sont redirigés (301) vers https://domaine, chemin et paramètres conservés.
+# https://domaine et les accès par IP ne correspondent pas et passent tels quels.
+apiVersion: {{ $apiTraefik }}
+kind: Middleware
+metadata:
+  name: adresse-officielle
+spec:
+  redirectRegex:
+    regex: '^(?:http://(?:www\.)?|https://www\.){{ regexQuoteMeta $domaine }}(?::\d+)?(/.*)?$'
+    replacement: 'https://{{ $domaine }}${1}'
+    permanent: true
+---
+{{- end }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: composmart
-  {{- with .Values.ingress.clusterIssuer }}
+  {{- if or .Values.ingress.clusterIssuer $domaine }}
   annotations:
+    {{- with .Values.ingress.clusterIssuer }}
     cert-manager.io/cluster-issuer: {{ . }}
+    {{- end }}
+    {{- if $domaine }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ .Release.Namespace }}-adresse-officielle@kubernetescrd
+    {{- end }}
   {{- end }}
 spec:
   {{- if .Values.ingress.tls.enabled }}

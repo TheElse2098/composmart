@@ -1,18 +1,18 @@
 /* ============================================================================
    suivi.js — <cs-admin-suivi> : la console d'un atelier
-   (/evenements-admin/<id>) — carte d'accueil (code, QR, lien), onglets,
-   projection en salle.
+   (/evenements-admin/<id>) — carte d'accueil (code, QR, lien, statut et ses
+   actions), onglets, projection en salle.
 
    La page sonde le serveur toutes les 3 s : l'en-tête et la liste des
    participants à chaque tour, puis l'onglet affiché. Rien n'est redessiné
    qui n'a pas changé (rendreSiChange) : une animation de slide ne repart pas
-   de zéro, une liste déroulante ouverte ne se referme pas. Un tour n'en
-   chevauche jamais un autre : sur un réseau lent, les demandes ne
-   s'empilent pas.
+   de zéro, une liste déroulante ouverte ne se referme pas, une note en cours
+   de saisie reste sous les doigts. Un tour n'en chevauche jamais un autre :
+   sur un réseau lent, les demandes ne s'empilent pas.
 
-   Phase 10c-1 de la refonte : la console AFFICHE (en-tête, animation,
-   participants, classement, projection), mais n'agit pas encore ; les
-   actions restent sur la console en service jusqu'à la 10c-2.
+   Chaque onglet est un composant. Il prévient la page par deux évènements :
+   « avis » (un message à montrer en tête de page) et « modifie » (il vient
+   de changer quelque chose : la page refait un tour tout de suite).
 
    Usage :
      <cs-admin-suivi></cs-admin-suivi>
@@ -20,6 +20,7 @@
      (le QR code vient de /assets/vendor/qrcode-generator, cité par la page)
    ============================================================================ */
 import { api, texteErreur } from '../../socle/api.js';
+import { confirmer } from '../../composants/dialogue/dialogue.js';
 import { html } from '../../socle/outils.js';
 import { ADRESSES } from './adresses.js';
 import { dateEvenement } from './outils-ateliers.js';
@@ -27,7 +28,8 @@ import { PageAteliers } from './page-ateliers.js';
 import { AdminSuiviAnimation } from './suivi-animation.js';
 import { AdminSuiviClassement } from './suivi-classement.js';
 import { AdminSuiviParticipants } from './suivi-participants.js';
-import { SONDAGE_MS, STATUTS_SUIVI, evenementDe, lienRejoindre } from './suivi-outils.js';
+import { AdminSuiviReglages } from './suivi-reglages.js';
+import { CONFIRMATIONS_SUIVI, SONDAGE_MS, STATUTS_SUIVI, actionsDe, evenementDe, lienRejoindre } from './suivi-outils.js';
 
 /**
  * Réponse de admin.php?action=suivi.
@@ -42,17 +44,27 @@ import { SONDAGE_MS, STATUTS_SUIVI, evenementDe, lienRejoindre } from './suivi-o
  * @property {number} nb_slides
  * @property {string | null} parcours_nom
  * @property {string | null} theme_slides
+ * @property {string} mode_parcours
+ * @property {string} mode_equipes
+ * @property {number} equipes_max
+ * @property {number} equipe_taille_max
+ * @property {string | null} image_tags
  *
  * @typedef {{ id: number, nom_affiche: string, equipe_id: number | null, rejoint_at: string, points: number }} Participant
+ * @typedef {{ texte: string, ok?: boolean }} Avis
  */
 
-/** @typedef {'animation' | 'participants' | 'classement'} Onglet */
+/** @typedef {'animation' | 'participants' | 'classement' | 'reglages'} Onglet */
 /** @type {{ cle: Onglet, libelle: string }[]} */
 const ONGLETS = [
   { cle: 'animation', libelle: '🎬 Animation' },
   { cle: 'participants', libelle: '👥 Participants' },
   { cle: 'classement', libelle: '🏆 Classement' },
+  { cle: 'reglages', libelle: '⚙️ Réglages' },
 ];
+
+/** Les onglets, qui préviennent la page par « avis » et « modifie ». */
+const ENFANTS = 'cs-admin-suivi-animation, cs-admin-suivi-participants, cs-admin-suivi-classement, cs-admin-suivi-reglages';
 
 export class AdminSuivi extends PageAteliers {
   static balise = 'cs-admin-suivi';
@@ -64,11 +76,15 @@ export class AdminSuivi extends PageAteliers {
   #onglet = 'animation';
   /** Un tour de sondage est en cours. */
   #occupe = false;
+  /** Un tour a été demandé pendant qu'un autre tournait : le refaire à la fin. */
+  #encore = false;
   /** Le dernier tour a échoué : un message le dit, à effacer au retour. */
   #enPanne = false;
   /** Le lien porté par le QR affiché. */
   #lienQr = '';
   #charge = false;
+  /** Un changement d'état est en route : ses boutons ne répondent plus. */
+  #bascule = false;
 
   monter() {
     this.#id = evenementDe(location.pathname);
@@ -78,7 +94,7 @@ export class AdminSuivi extends PageAteliers {
       // Pas d'en-tête de page : la carte d'accueil en tient lieu (cf. suivi.css).
       badge: '🎬 Console',
       titre: 'Suivi de l’atelier',
-      corps: this.gabarit(id),
+      corps: this.gabarit(),
     });
     this.classList.add('large');
     if (!id) {
@@ -86,7 +102,13 @@ export class AdminSuivi extends PageAteliers {
       return;
     }
     this.ecouter('click', '[data-onglet]', (b) => this.#changerOnglet(/** @type {Onglet} */ (b.dataset.onglet)));
+    this.ecouter('click', '[data-statut]', (b) => this.#basculer(b.dataset.statut || ''));
     this.ecouter('projection', 'cs-admin-suivi-animation', () => this.#basculerProjection());
+    this.ecouter('avis', ENFANTS, (_enfant, evenement) => {
+      const avis = /** @type {Avis} */ (/** @type {CustomEvent} */ (evenement).detail);
+      this.message(avis.texte, !!avis.ok);
+    });
+    this.ecouter('modifie', ENFANTS, () => this.#relancer());
     this.ecouterSur(document, 'keydown', (e) => {
       if (e instanceof KeyboardEvent && e.key === 'Escape' && this.classList.contains('projection')) this.#quitterProjection();
     });
@@ -100,16 +122,20 @@ export class AdminSuivi extends PageAteliers {
     this.minuterie(SONDAGE_MS, () => this.#tour());
   }
 
+  /** Un tour tout de suite (après une action), ou dès la fin de celui en cours. */
+  #relancer() {
+    if (this.#occupe) this.#encore = true;
+    else this.#tour();
+  }
+
   /** Un tour de sondage : l'en-tête, puis l'onglet affiché. */
   async #tour() {
     if (this.#occupe || !this.#id) return;
     this.#occupe = true;
+    this.#encore = false;
     try {
       await this.#chargerSuivi();
-      const onglet = this.#onglet;
-      if (onglet === 'animation') await this.trouver('cs-admin-suivi-animation', AdminSuiviAnimation).rafraichir();
-      else if (onglet === 'participants') await this.trouver('cs-admin-suivi-participants', AdminSuiviParticipants).rafraichir();
-      else await this.trouver('cs-admin-suivi-classement', AdminSuiviClassement).rafraichir();
+      await this.#onglets()[this.#onglet].rafraichir();
       if (this.#enPanne) {
         this.#enPanne = false;
         this.effacerMessage();
@@ -125,6 +151,16 @@ export class AdminSuivi extends PageAteliers {
     } finally {
       this.#occupe = false;
     }
+    if (this.#encore) this.#tour();
+  }
+
+  #onglets() {
+    return {
+      animation: this.trouver('cs-admin-suivi-animation', AdminSuiviAnimation),
+      participants: this.trouver('cs-admin-suivi-participants', AdminSuiviParticipants),
+      classement: this.trouver('cs-admin-suivi-classement', AdminSuiviClassement),
+      reglages: this.trouver('cs-admin-suivi-reglages', AdminSuiviReglages),
+    };
   }
 
   async #chargerSuivi() {
@@ -144,8 +180,12 @@ export class AdminSuivi extends PageAteliers {
     this.rendreSiChange(this.gabaritAccueilBas(evt), this.trouver('.join-bas'));
     this.#poserQr(lienRejoindre(location.origin, evt.code));
     this.rendreSiChange(html`(${participants.length})`, this.trouver('.nb-participants'));
-    this.trouver('cs-admin-suivi-animation', AdminSuiviAnimation).poserEvenement(evt);
-    this.trouver('cs-admin-suivi-participants', AdminSuiviParticipants).poserParticipants(participants);
+    const onglets = this.#onglets();
+    onglets.animation.poserEvenement(evt);
+    onglets.participants.poserParticipants(participants);
+    // Les réglages ne sont pas réécrits pendant que l'animateur les touche :
+    // le sondage annulerait sa sélection en cours.
+    onglets.reglages.poserEvenement(evt, this.#onglet !== 'reglages');
   }
 
   /**
@@ -168,6 +208,23 @@ export class AdminSuivi extends PageAteliers {
     this.#lienQr = lien;
   }
 
+  /** @param {string} action */
+  async #basculer(action) {
+    if (this.#bascule || !(action in CONFIRMATIONS_SUIVI)) return;
+    const question = CONFIRMATIONS_SUIVI[/** @type {keyof typeof CONFIRMATIONS_SUIVI} */ (action)];
+    if (!(await confirmer(question))) return;
+    this.#bascule = true;
+    try {
+      await api.evenements.post('admin.php', { id: this.#id }, { action });
+    } catch (erreur) {
+      console.error('<cs-admin-suivi>', erreur);
+      this.message(texteErreur(erreur, 'Action impossible.'));
+    } finally {
+      this.#bascule = false;
+    }
+    this.#relancer();
+  }
+
   /** @param {Onglet} onglet */
   #changerOnglet(onglet) {
     if (!ONGLETS.some((o) => o.cle === onglet) || onglet === this.#onglet) return;
@@ -180,7 +237,7 @@ export class AdminSuivi extends PageAteliers {
     for (const o of ONGLETS) this.trouver('.onglet-' + o.cle).hidden = o.cle !== onglet;
     // La page s'élargit pour l'animation seulement (aperçu et réponses côte à côte).
     this.classList.toggle('large', onglet === 'animation');
-    this.#tour();
+    this.#relancer();
   }
 
   // ── Projection ────────────────────────────────────────────────────────────
@@ -208,10 +265,8 @@ export class AdminSuivi extends PageAteliers {
 
   // ── Gabarits ──────────────────────────────────────────────────────────────
 
-  /** @param {number | null} id */
-  gabarit(id) {
+  gabarit() {
     return html`
-      ${id && html`<p class="suivi-avis">Aperçu de la nouvelle console : elle affiche tout, en direct, mais n’agit pas encore. Pour piloter l’atelier, <a href="${ADRESSES.suivi(id)}">ouvre la console en service</a>.</p>`}
       <p class="cs-etat suivi-attente">Chargement…</p>
       <div class="suivi-contenu" hidden>
         <!-- Carte d'accueil : code et QR, projetable en salle d'attente. Le
@@ -228,6 +283,7 @@ export class AdminSuivi extends PageAteliers {
         <div class="onglet-animation"><cs-admin-suivi-animation></cs-admin-suivi-animation></div>
         <div class="onglet-participants" hidden><cs-admin-suivi-participants></cs-admin-suivi-participants></div>
         <div class="onglet-classement" hidden><cs-admin-suivi-classement></cs-admin-suivi-classement></div>
+        <div class="onglet-reglages" hidden><cs-admin-suivi-reglages></cs-admin-suivi-reglages></div>
       </div>`;
   }
 
@@ -248,7 +304,8 @@ export class AdminSuivi extends PageAteliers {
         ${evt.supprime && html`<span class="join-statut supprime">Supprimé</span>`}
       </div>
       ${evt.supprime && html`<div class="lecture-seule-msg">🗑️ Événement supprimé — lecture seule.</div>`}
-      ${!evt.supprime && evt.statut === 'annule' && html`<div class="lecture-seule-msg">✕ Événement annulé.</div>`}`;
+      ${!evt.supprime && evt.statut === 'annule' && html`<div class="lecture-seule-msg">✕ Événement annulé.</div>`}
+      <div class="join-actions">${actionsDe(evt).map((a) => html`<button type="button" class="${a.classe}" data-statut="${a.action}">${a.libelle}</button>`)}</div>`;
   }
 }
 

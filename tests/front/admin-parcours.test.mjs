@@ -459,7 +459,7 @@ test('déroulé d’un événement démarré : lecture seule, verrou expliqué, 
   assert.equal(page.querySelector('.hero h1').textContent, 'Déroulé — Atelier Mairie');
   assert.equal(page.querySelector('.hero-badge').textContent, '🎬 Déroulé de l’événement');
   assert.equal(page.querySelector('.pe-resume').textContent, '3 slide(s) · 10 points au total · monté depuis Atelier 45 min (3)');
-  assert.equal(page.querySelector('.pe-retour a').getAttribute('href'), '/evenements-admin/12');
+  assert.equal(page.querySelector('.pe-retour a').getAttribute('href'), '/evenements-admin/v2/12');
   assert.equal(page.querySelector('.pe-infos'), null, 'le nom vient de l’événement');
   assert.deepEqual([page.querySelector('.pe-verrou').hidden, page.querySelector('.pe-verrou').textContent], [false, '🔒 L’atelier a démarré.']);
   assert.equal(page.querySelector('.pe-ajout').hidden, true);

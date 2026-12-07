@@ -554,8 +554,12 @@ toutes les 3 s : un tour ne commence pas tant que le précédent n'est pas
 fini, et chaque zone passe par `rendreSiChange()` — la carte de la slide
 garde son animation, une liste ouverte ne se referme pas. La page tient
 l'en-tête et le sondage ; chaque onglet est un composant
-(`suivi-animation.js`, `suivi-participants.js`, `suivi-classement.js`) qui se
-met à jour par `rafraichir()`.
+(`suivi-animation.js`, `suivi-participants.js`, `suivi-classement.js`,
+`suivi-reglages.js`) qui se met à jour par `rafraichir()`. Un onglet prévient
+la page par deux évènements : `avis` (un message en tête de page) et
+`modifie` (il vient d'écrire : la page refait un tour aussitôt). Ce qui est
+en cours de saisie (une note, des noms d'équipe, les réglages) n'est jamais
+réécrit par le sondage.
 
 Exemple de page découpée en parties : `ui/pages/compte/` — la page
 (`compte.js`) n'affiche que ce qui est simple ; chaque partie qui a son propre

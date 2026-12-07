@@ -1,0 +1,8 @@
+/* ============================================================================
+   suivi-reglages.css — <cs-admin-suivi-reglages> : l'onglet Réglages. Les
+   champs viennent de ateliers.css, la carte de la console (suivi.css).
+   ============================================================================ */
+
+cs-admin-suivi-reglages { display: block; }
+cs-admin-suivi-reglages [hidden] { display: none; }
+cs-admin-suivi-reglages .aide-images a { color: var(--accent); font-weight: 800; }

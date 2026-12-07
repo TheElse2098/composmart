@@ -6,6 +6,7 @@
 siteUrl: http://localhost:8080
 
 ingress:
+  domaine: ""
   clusterIssuer: ""
   tls:
     enabled: false

@@ -19,6 +19,8 @@ cs-admin-suivi-animation {
   --an-juste-barre: #b5dfbd;
   --an-tete-barre: #ffe2a8;
   --an-nb: #b26a00;
+  --an-champ-fond: #fff;
+  --an-champ-bord: #c8dfc8;
 }
 html.dark cs-admin-suivi-animation {
   --an-progress-fond: #1e2d22;
@@ -32,11 +34,19 @@ html.dark cs-admin-suivi-animation {
   --an-juste-barre: #24502f;
   --an-tete-barre: #4a3a14;
   --an-nb: #e8b931;
+  --an-champ-fond: #1e2d22;
+  --an-champ-bord: #2d4030;
 }
 
 cs-admin-suivi-animation [hidden] { display: none; }
 cs-admin-suivi-animation .anim-lien-deroule { margin-top: 4px; }
-cs-admin-suivi-animation .anim-deroule .hint { margin: 0 0 12px; }
+cs-admin-suivi-animation .anim-deroule-source { margin: 0 0 12px; }
+cs-admin-suivi-animation .anim-suite { margin-top: 14px; }
+cs-admin-suivi-animation .notation-titre { margin: 10px 0 8px; }
+cs-admin-suivi-animation .note-input {
+  width: 70px; padding: 5px 8px; border: 1.5px solid var(--an-champ-bord); border-radius: 8px;
+  background: var(--an-champ-fond); color: var(--texte); font-family: inherit; font-size: 0.84rem;
+}
 
 /* ── Avancement ── */
 cs-admin-suivi-animation .console-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
