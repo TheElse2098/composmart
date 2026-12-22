@@ -252,7 +252,7 @@ ingress:
   #   ""       : aucun en-tête.
   # tests/front/csp.test.mjs compare ces règles à ce que le front utilise.
   csp:
-    mode: signaler
+    mode: bloquer
     regles:
       - "default-src 'self'"
       # Aucun script en ligne ni venu d'ailleurs : c'est la règle qui compte.
