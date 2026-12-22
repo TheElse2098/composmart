@@ -1,0 +1,48 @@
+/* ============================================================================
+   evenement.css — la version simple de l'écran des participants. Sobre, et
+   écrite pour des navigateurs de 2016 : ni variables, ni grille, ni `gap`,
+   ni fonctions de calcul récentes. Un seul thème, clair et contrasté.
+   ============================================================================ */
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef4ec; color: #1a3a25; font-family: -apple-system, Roboto, Arial, sans-serif; font-size: 17px; line-height: 1.45; }
+.page { max-width: 600px; margin: 0 auto; padding: 16px; }
+h1, h2, h3 { margin: 0 0 12px; line-height: 1.25; }
+h1 { font-size: 24px; }
+h2 { font-size: 21px; }
+h2.grand { font-size: 28px; }
+h3 { margin-top: 16px; font-size: 17px; }
+p { margin: 0 0 12px; }
+a { color: #1e6e3e; }
+.logo { padding: 12px 16px; background: #1e6e3e; color: #fff; font-weight: bold; }
+.carte { padding: 18px; border-radius: 14px; background: #fff; }
+.barre { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; background: #1e6e3e; color: #fff; overflow: hidden; }
+.barre .sortie { float: right; margin-left: 10px; }
+.lien { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; }
+label, .bloc { display: block; margin-bottom: 14px; font-weight: bold; }
+input, textarea, select { display: block; width: 100%; margin-top: 6px; margin-bottom: 12px; padding: 12px; border: 2px solid #9fc3a8; border-radius: 10px; background: #fff; color: #1a3a25; font: inherit; }
+textarea { min-height: 110px; }
+#code { font-size: 26px; font-weight: bold; letter-spacing: 5px; text-align: center; text-transform: uppercase; }
+.btn, .choix { display: block; width: 100%; margin: 10px 0; padding: 14px; border-radius: 12px; font: inherit; font-weight: bold; }
+.btn { border: 0; background: #1e6e3e; color: #fff; text-align: center; text-decoration: none; }
+.btn.second { background: #dfe8e1; color: #1a3a25; }
+.choix { border: 2px solid #9fc3a8; background: #f7fbf8; color: #1a3a25; text-align: left; }
+.choix.choisi { border-color: #1e6e3e; background: #d6efdc; }
+.choix.juste { border-color: #2e7d32; background: #e0f3e2; }
+.choix.faux { border-color: #c0392b; background: #fdecea; }
+button:disabled { opacity: 0.6; }
+.choix.juste:disabled, .choix.faux:disabled, .choix.choisi:disabled { opacity: 1; }
+.msg { margin-bottom: 12px; padding: 12px; border-radius: 10px; font-weight: bold; }
+.msg.ko { background: #fdecea; color: #a93226; }
+.msg.ok { background: #e0f3e2; color: #1b5e20; }
+.verdict { margin-top: 14px; padding: 14px; border-radius: 12px; background: #eef4ec; }
+.verdict p { margin: 8px 0 0; }
+.pts { color: #8a5300; font-weight: bold; }
+.emoji { font-size: 44px; line-height: 1; text-align: center; }
+.corps { white-space: pre-wrap; }
+.aide { color: #4a6a55; font-size: 14px; }
+.lettres { display: block; margin-top: 4px; font-size: 20px; letter-spacing: 3px; }
+.media { display: block; max-width: 100%; margin: 0 auto 12px; }
+ul { margin: 0 0 12px; padding: 0; list-style: none; }
+li { padding: 8px 10px; border-bottom: 1px solid #dfe8e1; }
+li.moi { background: #d6efdc; font-weight: bold; }
+.pied { margin-top: 18px; color: #4a6a55; font-size: 14px; text-align: center; }

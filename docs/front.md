@@ -572,6 +572,18 @@ saisie disparaîtrait ; une réponse de sondage partie avant une action est
 ignorée. La page garde dans sa balise un texte de secours, lisible sur un
 téléphone trop ancien pour les modules.
 
+#### La version simple de l'écran participant
+
+`/evenement-simple` (`evenement-simple.html`, `assets/simple/`) sert aux
+navigateurs que `ui/` ne peut pas atteindre (iOS avant 15, vieux Android).
+Seule page du site volontairement à part : JavaScript ES5, aucun composant,
+aucune feuille commune. `assets/simple/renvoi.js`, chargé par la page normale,
+y mène quand `<cs-evenement>` n'a pas démarré. Mêmes API et même `evt_token`.
+Ajouter un type de slide, c'est donc aussi ajouter une fonction à `RENDUS`
+dans `assets/simple/evenement.js` : le test échoue tant qu'elle manque. Les
+vidéos YouTube et Vimeo y sont de simples liens (aucune requête, donc aucun
+cookie, avant le clic).
+
 Exemple de page découpée en parties : `ui/pages/compte/` — la page
 (`compte.js`) n'affiche que ce qui est simple ; chaque partie qui a son propre
 comportement (`compte-tickets.js`, `compte-reglages.js`, `compte-sortie.js`)

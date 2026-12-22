@@ -489,6 +489,10 @@ export function controler(racine = RACINE) {
       const html = source.replace(/<!--[\s\S]*?-->/g, '');
       const entrees = [...html.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="(\/ui\/[^"]+)"/g)].map((m) => m[1]);
 
+      // Volontairement à part, pour les navigateurs trop anciens : contrôlée
+      // par evenement-simple.test.mjs.
+      if (basename(page) === 'evenement-simple.html') continue;
+
       if (!entrees.length) {
         historiques.push(page);
         for (const m of html.matchAll(/\bsrc="\/assets\/js\/([^"?]+)/g)) anciens.set(m[1], (anciens.get(m[1]) ?? 0) + 1);

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>CompoSmart – Événement (version simple)</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <!--
+    Version simple de /evenement, pour les navigateurs trop anciens. Page
+    volontairement à part : ni composants ni feuilles du site (docs/front.md,
+    « La version simple de l'écran participant »).
+  -->
+  <link rel="stylesheet" href="/assets/simple/evenement.css">
+</head>
+<body>
+  <div class="logo">CompoSmart</div>
+  <div class="page">
+    <div id="barre" class="barre" style="display:none">
+      <button type="button" id="btnQuitter" class="lien sortie">Quitter</button>
+      <span id="qui"></span>
+    </div>
+    <div id="confirmation" class="msg ko" style="display:none">
+      Quitter l'atelier ? Pour y revenir, il faudra saisir le code à nouveau.
+      <button type="button" id="btnPartir" class="btn">Oui, quitter</button>
+      <button type="button" id="btnRester" class="btn second">Rester</button>
+    </div>
+
+    <div id="entete"><h1>Rejoindre un événement</h1></div>
+    <div id="msg" class="msg" role="status" style="display:none"></div>
+
+    <div class="carte">
+      <div id="zoneCode">
+        <form id="formCode">
+          <label for="code">Code de l'événement</label>
+          <input type="text" id="code" maxlength="6" autocomplete="off" autocapitalize="characters" required>
+          <button type="submit" id="btnCode" class="btn">Continuer</button>
+        </form>
+      </div>
+
+      <div id="zoneNom" style="display:none">
+        <h2 id="evtTitre"></h2>
+        <p id="evtInfos"></p>
+        <form id="formNom">
+          <label for="nom">Ton pseudo pour l'atelier</label>
+          <input type="text" id="nom" maxlength="100" autocomplete="off" required>
+          <p class="aide">Il sera visible des autres participants. Prénom ou surnom, comme tu préfères : pas besoin de ton nom complet.</p>
+          <button type="submit" id="btnNom" class="btn">Je participe</button>
+          <p class="aide">Ton pseudo, ton équipe et tes réponses servent au déroulé de l'atelier et sont anonymisés 6 mois après. <a href="/confidentialite#traitements" target="_blank" rel="noopener">En savoir plus</a></p>
+        </form>
+      </div>
+
+      <div id="zoneAtelier" style="display:none"><div id="ecran"></div></div>
+    </div>
+
+    <noscript><p class="msg ko">Active JavaScript dans les réglages de ton navigateur pour participer.</p></noscript>
+    <p class="pied">Version simple de la page d'atelier, pour les appareils plus anciens. <a href="/confidentialite">Confidentialité</a></p>
+  </div>
+  <script src="/assets/simple/evenement.js"></script>
+</body>
+</html>
