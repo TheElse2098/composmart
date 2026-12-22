@@ -83,7 +83,6 @@ services:
   web:
     replicas: 2
     health: /healthz
-    healthDelay: 3
     resources:
       requests: { cpu: "10m", memory: "32Mi" }
       limits:   { cpu: "300m", memory: "160Mi" }

@@ -9,11 +9,14 @@
 #    les services inchangés ne sont pas redémarrés ;
 # 2. copie db/*.sql dans le chart (Helm ne lit pas hors de son dossier) ;
 # 3. helm upgrade --install : met à jour ce qui a changé, applique les
-#    migrations SQL en attente, lance les tâches ponctuelles ;
+#    migrations SQL en attente, lance les tâches ponctuelles. Sauté si la
+#    version en place est déjà exactement celle-ci ;
 # 4. affiche les journaux des tâches ponctuelles.
 #
 # Variables optionnelles :
 #   VALUES=helm/values-local.yaml   fichier de valeurs (défaut : values-prod.yaml)
+#   FORCER=1                        tout refaire, même si rien n'a changé (base
+#                                   restaurée, objet du cluster supprimé à la main)
 #   K3D=composmart                  cluster k3d local : import via « k3d image import »
 #   Arguments supplémentaires transmis à helm (ex. --set seeds.relancer=true).
 # ============================================================================
@@ -27,6 +30,10 @@ RELEASE=composmart
 CHART=helm/composmart
 VALUES=${VALUES:-helm/values-prod.yaml}
 SERVICES="web map-api games-api courses-api auth-api evenements-api"
+
+# Durée de chaque étape, pour voir où passe le temps.
+debut_etape=$SECONDS
+etape_finie() { echo "  ⏱ $1 : $((SECONDS - debut_etape)) s"; debut_etape=$SECONDS; }
 
 SUDO=""
 [ "$(id -u)" -ne 0 ] && SUDO=sudo
@@ -97,13 +104,40 @@ for s in $SERVICES; do
   if [ -n "${K3D:-}" ]; then k3d image import -c "$K3D" "composmart/$s:$t"
   else docker save "composmart/$s:$t" | $SUDO k3s ctr images import - >/dev/null; fi
 done
+etape_finie "images"
 
 # ── 2. Fichiers SQL embarqués dans le chart ────────────────────────────────
 rm -rf "$CHART/files"
 mkdir -p "$CHART/files/db"
 find db -maxdepth 1 -type f -name '*.sql' -exec cp {} "$CHART/files/db/" \;
 
-# ── 3. Helm ────────────────────────────────────────────────────────────────
+# ── 3. Déjà en place ? ─────────────────────────────────────────────────────
+# Empreinte de tout ce que helm reçoit : chart (schémas et migrations compris),
+# valeurs, tags d'images. Elle est écrite dans la description de la version
+# déployée. Même empreinte sur une version réussie = rien à faire. Un échec ou
+# un rollback remplace cette description : le déploiement suivant repart donc.
+EMPREINTE=$(
+  { { find "$CHART" -type f -print0; printf '%s\0' "$VALUES"; } | LC_ALL=C sort -z | xargs -0 sha1sum
+    echo "${TAGS_HELM[*]}"
+  } | sha1sum | cut -c1-16
+)
+# Des options en plus (--set …) donnent une version à part, jamais « déjà en place ».
+[ $# -eq 0 ] || EMPREINTE="$EMPREINTE+options"
+
+EN_PLACE=""
+if [ -z "${FORCER:-}" ]; then
+  EN_PLACE=$(helm -n "$NS" status "$RELEASE" -o json 2>/dev/null || true)
+  [[ "$EN_PLACE" == *'"status":"deployed"'* ]] || EN_PLACE=""
+fi
+
+# Des arguments en plus (seeds…) ou une tâche ponctuelle : toujours exécutés.
+ponctuels=$(grep -E '^ponctuels:' "$VALUES" | grep -vE '^ponctuels:[[:space:]]*\{\}' || true)
+if [ $# -eq 0 ] && [ -z "$ponctuels" ] && [[ "$EN_PLACE" == *"empreinte=$EMPREINTE."* ]]; then
+  echo "✔ Rien à déployer : cette version est déjà en place. (FORCER=1 pour tout refaire.)"
+  exit 0
+fi
+
+# ── 4. Helm ────────────────────────────────────────────────────────────────
 # Les tâches ponctuelles du déploiement précédent sont retirées : seules
 # celles listées aujourd'hui tournent et affichent leurs journaux.
 kubectl -n "$NS" delete jobs -l composmart.fr/ponctuel=true --ignore-not-found >/dev/null 2>&1 || true
@@ -113,10 +147,12 @@ helm upgrade --install "$RELEASE" "$CHART" \
   -n "$NS" --create-namespace \
   -f "$VALUES" \
   "${TAGS_HELM[@]}" \
+  --description "empreinte=$EMPREINTE." \
   --wait --timeout 15m \
   "$@"
+etape_finie "helm"
 
-# ── 4. Journaux ────────────────────────────────────────────────────────────
+# ── 5. Journaux ────────────────────────────────────────────────────────────
 echo "▶ Migrations :"
 kubectl -n "$NS" logs job/migrations 2>/dev/null | sed 's/^/  /' || echo "  (aucune exécution)"
 

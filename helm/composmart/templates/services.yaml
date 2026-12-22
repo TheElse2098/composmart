@@ -20,9 +20,17 @@ spec:
             {{- $env | nindent 12 }}
           {{- end }}
           resources: {{- toYaml $s.resources | nindent 12 }}
+          # Au démarrage, une vérification par seconde : le service est déclaré
+          # prêt dès qu'il l'est. Dix minutes de patience, le temps qu'une base
+          # revienne après un redémarrage du serveur.
+          startupProbe:
+            httpGet: { path: {{ $s.health }}, port: 80 }
+            periodSeconds: 1
+            timeoutSeconds: 3
+            failureThreshold: 600
+          # Ensuite, le rythme de croisière.
           readinessProbe:
             httpGet: { path: {{ $s.health }}, port: 80 }
-            initialDelaySeconds: {{ $s.healthDelay | default 5 }}
             periodSeconds: 10
 ---
 apiVersion: v1

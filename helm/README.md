@@ -26,6 +26,11 @@ C'est tout. Le script :
 3. met à jour les services dont l'image ou la configuration a changé ;
 4. lance les tâches ponctuelles et affiche leurs journaux.
 
+S'il n'y a rien de nouveau, le script s'arrête avant Helm (« Rien à déployer »).
+`FORCER=1 bash helm/deploy.sh` refait tout : à utiliser après avoir restauré une
+base ou supprimé un objet du cluster à la main. La durée de chaque étape
+s'affiche (⏱).
+
 **Revenir en arrière :** `helm -n composmart rollback composmart` (version
 précédente du code et de la configuration).
 **Voir l'historique :** `helm -n composmart history composmart`.
