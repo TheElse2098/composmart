@@ -188,7 +188,7 @@ test('déplacement : la vue est retenue, la zone rechargée après un temps, pas
 
 test('plein écran : le burger du bandeau en fait sortir', async () => {
   const { fond } = await monter();
-  const burger = dom.monter('<button id="burgerBtn"></button>');
+  const burger = dom.monter('<button class="bandeau__burger"></button>');
   const clic = new FauxEvenement('click');
   clic.target = burger;
   dom.document.dispatchEvent(clic);

@@ -6,11 +6,9 @@
    téléphones montrent la même chose. Le câblage des clics reste propre à
    chaque page, puisque le participant répond alors que l'animateur observe.
 
-   Reprend assets/js/slide-render.js. Les deux doivent produire le même HTML
-   tant qu'une page ancienne et une page nouvelle coexistent : un test les
-   compare, slide par slide et état par état (tests/front/slide.test.mjs). La
-   seule différence voulue est l'échappement, qui protège aussi les
-   guillemets (invisible à l'écran, et sûr dans un attribut).
+   Vient de l'ancien slide-render.js, dont une copie gelée sert de référence
+   (tests/front/slide.test.mjs compare slide par slide, état par état). Seule
+   différence voulue : l'échappement protège aussi les guillemets.
 
    rendreSlide(slide, opts) → Html de la carte
      slide : { id, type, titre, points, contenu }

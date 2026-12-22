@@ -92,9 +92,8 @@ export class Carte extends Composant {
     this.#ecouterContributions(fond);
     // En plein écran, la carte passe au-dessus du menu du téléphone, qui
     // s'ouvrirait derrière elle, invisible : on sort du plein écran d'abord.
-    // Le burger du bandeau garde l'identifiant burgerBtn pour cette raison.
     this.ecouterSur(document, 'click', (e) => {
-      if (e.target instanceof Element && e.target.closest('#burgerBtn') && fond.pleinEcran) fond.quitterPleinEcran();
+      if (e.target instanceof Element && e.target.closest('.bandeau__burger') && fond.pleinEcran) fond.quitterPleinEcran();
     });
 
     this.#moi = session.moi();

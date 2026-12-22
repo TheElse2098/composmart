@@ -5,6 +5,18 @@
 {{- if and (not (.Capabilities.APIVersions.Has "traefik.io/v1alpha1/Middleware")) (.Capabilities.APIVersions.Has "traefik.containo.us/v1alpha1/Middleware") }}
 {{- $apiTraefik = "traefik.containo.us/v1alpha1" }}
 {{- end }}
+{{- $csp := .Values.ingress.csp | default dict }}
+{{- if and $csp.mode (not (has $csp.mode (list "signaler" "bloquer"))) }}
+{{- fail (printf "ingress.csp.mode : « %s » inconnu (signaler, bloquer, ou vide)" $csp.mode) }}
+{{- end }}
+{{- /* Middlewares Traefik appliqués à toutes les routes, dans l'ordre. */}}
+{{- $middlewares := list }}
+{{- if $domaine }}
+{{- $middlewares = append $middlewares (printf "%s-adresse-officielle@kubernetescrd" .Release.Namespace) }}
+{{- end }}
+{{- if $csp.mode }}
+{{- $middlewares = append $middlewares (printf "%s-politique-contenu@kubernetescrd" .Release.Namespace) }}
+{{- end }}
 {{- if $domaine }}
 # Adresse officielle : http://domaine, http://www.domaine et https://www.domaine
 # sont redirigés (301) vers https://domaine, chemin et paramètres conservés.
@@ -20,17 +32,30 @@ spec:
     permanent: true
 ---
 {{- end }}
+{{- if $csp.mode }}
+# Politique de contenu (CSP) : d'où une page a le droit de charger ses scripts,
+# images, vidéos… Règles et mode dans values.yaml, ingress.csp.
+apiVersion: {{ $apiTraefik }}
+kind: Middleware
+metadata:
+  name: politique-contenu
+spec:
+  headers:
+    customResponseHeaders:
+      {{ if eq $csp.mode "bloquer" }}Content-Security-Policy{{ else }}Content-Security-Policy-Report-Only{{ end }}: {{ join "; " $csp.regles | quote }}
+---
+{{- end }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: composmart
-  {{- if or .Values.ingress.clusterIssuer $domaine }}
+  {{- if or .Values.ingress.clusterIssuer $middlewares }}
   annotations:
     {{- with .Values.ingress.clusterIssuer }}
     cert-manager.io/cluster-issuer: {{ . }}
     {{- end }}
-    {{- if $domaine }}
-    traefik.ingress.kubernetes.io/router.middlewares: {{ .Release.Namespace }}-adresse-officielle@kubernetescrd
+    {{- if $middlewares }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ join "," $middlewares }}
     {{- end }}
   {{- end }}
 spec:

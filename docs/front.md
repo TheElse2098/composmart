@@ -9,10 +9,9 @@ Tout repose sur ce que le navigateur fournit (éléments personnalisés, modules
 ES). Il n'y a ni framework ni étape de build : les fichiers sont servis tels
 qu'ils sont écrits.
 
-La migration des anciennes pages est en cours, une page à la fois. Les deux
-mondes cohabitent : `services/web/front/ui/` est le nouveau, `assets/css`,
-`assets/js` et `partials/` sont l'ancien et se vident au fil des phases.
-L'avancement s'obtient par `node tests/front/verifier.mjs`.
+Toutes les pages suivent ce modèle depuis le 22 décembre 2026 (l'ancien code,
+`assets/js` et `partials/`, a été supprimé). Une seule est à part, exprès : la
+version simple de l'écran participant (plus bas).
 
 ## Arborescence
 
@@ -411,39 +410,25 @@ morceaux de la page), servie par le contrôleur après vérification des droits.
   donnée, aucun secret, aucune adresse interne en dur.**
 - Modifier l'interface d'administration ne reconstruit que `web`.
 
-## Transition : les pages pas encore migrées
-
-Les pages historiques contiennent encore `<div id="site-nav"></div>` et
-`<div id="site-footer"></div>`, et chargent `assets/js/site-nav.js`,
-`site-footer.js` et `verif-banner.js`. Ces trois scripts sont des
-**passerelles** : chacun remplace son conteneur par le composant
-(`<cs-bandeau>`, `<cs-pied>`, `<cs-rappel-email>`) et charge son module. Toutes
-les pages du site affichent donc le même bandeau et le même pied, sans avoir
-été modifiées.
-
-- **Identifiants conservés.** Posé par une passerelle, le bandeau reprend
-  `id="site-nav"` et le pied `id="site-footer"` : des pages les visent encore
-  (mode projection du suivi d'atelier, pied masqué pendant un parcours). Le
-  burger garde `id="burgerBtn"`, que la carte guette pour quitter le plein
-  écran. Ces identifiants disparaîtront avec la migration des pages concernées.
-- **Ce que le socle apporte de lui-même.** Un composant charge les variables
-  de couleur et les polices du site s'il arrive dans une page qui ne les
-  référence pas (`/carte` n'a pas `fonts.css`).
-- **Scripts laissés tels quels.** `theme.js` et `admin-badge.js` servent encore
-  aux quatre pages de jeu, qui ont leur propre barre ; ailleurs ils ne trouvent
-  rien à faire.
-- **`partials/` reste en place pour l'instant.** Plus aucun script ne s'en
-  sert, mais un navigateur peut garder plusieurs jours une copie de l'ancien
-  `site-nav.js`, téléchargée avant l'en-tête `no-cache` : cette copie demande
-  encore `/partials/site-nav` et n'afficherait plus de menu s'il avait
-  disparu. Le dossier se supprime au ménage final.
-- **Fin de la transition.** Une passerelle disparaît avec la dernière page
-  qui la charge.
+## Page introuvable
 
 La page `404.html` n'existe qu'en un exemplaire, dans `web`. Les Dockerfile de
 courses-api, games-api et evenements-api la copient : la réponse d'une adresse
 d'administration à un non-administrateur est la même, au caractère près, que
 celle d'une adresse inexistante.
+
+## Politique de contenu (CSP)
+
+Un en-tête, posé par Traefik sur toutes les réponses, dit au navigateur d'où une
+page peut charger ses scripts, images et vidéos. Règles et mode :
+`helm/composmart/values.yaml`, `ingress.csp`. La règle qui protège est
+`script-src 'self'` : aucun script en ligne, aucun script d'un autre site.
+
+Conséquences : pas de `<script>` écrit dans une page, pas d'attribut `on…=`,
+pas de `eval`. Un nouveau service extérieur (API, lecteur vidéo) doit être ajouté
+aux règles ; `tests/front/csp.test.mjs` échoue tant qu'il ne l'est pas. Après un
+changement de règle, repasser `mode: signaler`, parcourir le site console ouverte
+(F12), puis remettre `bloquer`.
 
 ## Contrôles
 

@@ -20,15 +20,13 @@ projet. Pour le déploiement, voir [helm/README.md](../helm/README.md).
 - **Bibliothèques front** : dans `services/web/front/assets/vendor/<nom>-<version>/`,
   servies localement. Aucun CDN ni Google Fonts (RGPD). Toute nouvelle
   bibliothèque est à ajouter à `THIRD_PARTY_NOTICES.md`.
-- **Boîtes de dialogue** : `assets/js/confirmer.js` ou une modale intégrée,
+- **Boîtes de dialogue** : `confirmer()` (`ui/composants/dialogue/`) ou une fenêtre (`socle/fenetre.js`),
   jamais `alert` / `confirm` / `prompt`.
-- **Interface** : mobile d'abord ; sur ordinateur (`assets/css/desktop.css`),
+- **Interface** : mobile d'abord ; sur ordinateur,
   utiliser la largeur plutôt qu'une colonne étroite centrée.
-- **Front en composants** : le front migre, page par page, vers des composants
-  rangés dans `services/web/front/ui/`. Toute interface nouvelle ou migrée
-  suit [front.md](front.md), et `npm --prefix tests/front run controle` doit
-  passer avant de livrer. Les pages pas encore migrées gardent les
-  conventions de cette liste.
+- **Front en composants** : tout le front est dans `services/web/front/ui/`.
+  Toute interface suit [front.md](front.md), et
+  `npm --prefix tests/front run controle` doit passer avant de livrer.
 
 ## Accès libre
 
@@ -91,10 +89,7 @@ détail par entrée.
 
 La case rouge « Admin » du bandeau fait partie du composant `<cs-bandeau>`
 (`services/web/front/ui/composants/bandeau/`), qui la révèle aux
-administrateurs. `assets/js/admin-badge.js` ne sert plus qu'aux quatre pages
-de jeu, qui ont leur propre barre. Le `?v=N` qui suit encore son nom dans les
-pages n'a plus d'effet : les scripts sont revalidés à chaque chargement
-(cf. [front.md](front.md), « Cache »).
+administrateurs.
 
 ## Jeux
 
@@ -102,7 +97,7 @@ Le contenu (déchets, mots, durées), les règles (nombre par partie, points,
 vies, chrono), les textes et les messages de fin des mini-jeux vivent dans la
 table `jeux` de db-games et s'éditent depuis `/jeux-admin`. Chaque page
 `jeu-<slug>.html` n'est plus qu'une mécanique : elle reçoit son jeu de
-`/api/jeux/catalogue.php` via `assets/js/jeu-base.js`.
+`/api/jeux/catalogue.php` via la classe `Jeu` (`ui/pages/jeu/jeu.js`).
 
 - **Forme des règles et du contenu** : `services/games-api/jeux/_jeux.php`
   (validation, score maximum déduit des règles). Une nouvelle règle se code

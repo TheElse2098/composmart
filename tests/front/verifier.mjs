@@ -18,10 +18,6 @@
      pages        aucune ligne de CSS ou de JS dans une page migrée ; en-tête
                   type ; fichiers cités présents ; chaque balise <cs-…>
                   utilisée est définie par un module que la page charge
-     transition   syntaxe des scripts historiques (assets/js) et présence des
-                  fichiers de ui/ auxquels ils passent la main
-
-   Il affiche aussi l'avancement de la migration.
 
    Usage :  node tests/front/verifier.mjs      (code de sortie 1 s'il y a une erreur)
    Les règles elles-mêmes sont expliquées dans docs/front.md.
@@ -476,10 +472,6 @@ export function controler(racine = RACINE) {
 
   /** @type {string[]} */
   const migrees = [];
-  /** @type {string[]} */
-  const historiques = [];
-  /** Scripts historiques encore utilisés, et par combien de pages. @type {Map<string, number>} */
-  const anciens = new Map();
   /** @type {Set<string>} */
   const modulesCharges = new Set();
 
@@ -494,8 +486,7 @@ export function controler(racine = RACINE) {
       if (basename(page) === 'evenement-simple.html') continue;
 
       if (!entrees.length) {
-        historiques.push(page);
-        for (const m of html.matchAll(/\bsrc="\/assets\/js\/([^"?]+)/g)) anciens.set(m[1], (anciens.get(m[1]) ?? 0) + 1);
+        erreur(page, 'aucun composant : une page liste ses morceaux par <script type="module" src="/ui/…">');
         continue;
       }
       migrees.push(page);
@@ -553,21 +544,6 @@ export function controler(racine = RACINE) {
     }
   }
 
-  // ── Scripts historiques (assets/js) ──
-  // Le temps de la transition, certains passent la main aux composants de
-  // ui/ : leur syntaxe et les fichiers qu'ils citent sont contrôlés aussi.
-  for (const script of lister(join(FRONT, 'assets', 'js'), '.js', false)) {
-    const source = lire(script);
-    const syntaxe = erreurDeSyntaxe(source, true);
-    if (syntaxe) erreur(script, 'erreur de syntaxe : ' + syntaxe);
-    for (const m of sansCommentairesJs(source).matchAll(/['"](\/ui\/[^'"]+\.(?:js|css))['"]/g)) {
-      const cible = join(FRONT, ...m[1].split('/').filter(Boolean));
-      const etat = presence(cible, racine);
-      if (etat !== 'ok') erreur(script, m[1] + (etat === 'casse' ? ' : casse différente du nom du fichier' : ' : fichier introuvable'));
-      else if (codes.has(cible)) for (const f of fermeture(cible)) modulesCharges.add(f);
-    }
-  }
-
   for (const fichier of modules) {
     if (fichier !== AMORCE && !modulesCharges.has(fichier)) {
       avertissements.push({ fichier: court(fichier), message: 'module chargé par aucune page' });
@@ -576,11 +552,7 @@ export function controler(racine = RACINE) {
 
   // ── Bilan ──
   bilan.push(modules.length + ' modules, ' + feuilles.length + ' feuilles de style, ' + baliseDe.size + ' composants');
-  bilan.push(migrees.length + ' page(s) migrée(s) sur ' + (migrees.length + historiques.length) + ' : ' + migrees.map(court).map((p) => p.replace(/^services\//, '')).join(', '));
-  if (anciens.size) {
-    const liste = [...anciens].sort((a, b) => b[1] - a[1]).map(([nom, n]) => nom + ' (' + n + ')').join(', ');
-    bilan.push('scripts historiques encore utilisés, par nombre de pages : ' + liste);
-  }
+  bilan.push(migrees.length + ' pages, et la version simple de l\'écran participant (à part)');
   return { erreurs, avertissements, bilan };
 }
 

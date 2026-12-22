@@ -1,5 +1,6 @@
 /* ============================================================================
-   ui/styles/slides.css rend comme assets/css/slides.css.
+   ui/styles/slides.css rend comme l'ancienne assets/css/slides.css (gelée dans
+   tests/front/reference/).
 
    La reprise a dû réécrire les règles de mode sombre en variables, ce qui
    change la précision des sélecteurs : une règle de thème peut alors
@@ -16,7 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const ANCIENNE = readFileSync(new URL('../../services/web/front/assets/css/slides.css', import.meta.url), 'utf8');
+const ANCIENNE = readFileSync(new URL('./reference/slides.css', import.meta.url), 'utf8');
 const NOUVELLE = readFileSync(new URL('../../services/web/front/ui/styles/slides.css', import.meta.url), 'utf8');
 
 /**

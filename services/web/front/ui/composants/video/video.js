@@ -10,9 +10,6 @@
    consentement (cf. /confidentialite). Toute autre adresse est un fichier,
    lu par <video>.
 
-   Reprend la façade de assets/js/media-embed.js, que les pages des ateliers
-   utilisent encore (phase 10 de la refonte).
-
    Usage :
      <cs-video adresse="https://youtu.be/…"></cs-video>
    Le cadre prend toute la largeur ; arrondis et marges sont l'affaire de la

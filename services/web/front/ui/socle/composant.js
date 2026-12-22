@@ -37,7 +37,7 @@ import { Html, html } from './outils.js';
 
 /** Variables de couleur et polices du site. Chargées d'office : un composant
  *  doit s'afficher correctement même dans une page qui ne les référence pas
- *  elle-même (c'est le cas de pages pas encore migrées). */
+ *  elle-même. */
 const JETONS = new URL('../styles/jetons.css', import.meta.url);
 const POLICES = new URL('../../assets/css/fonts.css', import.meta.url);
 

@@ -352,5 +352,5 @@ test('renvoi : page non démarrée → version simple, code gardé ; page démar
   assert.deepEqual(essayer({ definie: false }), ['/evenement-simple?code=ABC']);
   assert.deepEqual(essayer({ definie: true, secours: true }), ['/evenement-simple?code=ABC']);
   assert.deepEqual(essayer({ definie: true }), []);
-  assert.match(lire('evenement-v2.html'), /<script src="\/assets\/simple\/renvoi\.js"><\/script>/);
+  assert.match(lire('evenement.html'), /<script src="\/assets\/simple\/renvoi\.js"><\/script>/);
 });

@@ -117,11 +117,6 @@ export class Bandeau extends Composant {
   /**
    * La barre : logo, liens (ordinateur), compte, thème, burger (téléphone).
    *
-   * Le burger garde l'identifiant `burgerBtn` de l'ancien bandeau : la carte,
-   * pas encore migrée, guette un clic dessus pour quitter le plein écran avant
-   * que le menu ne s'ouvre. Seule entorse à la règle « pas d'id global », à
-   * retirer quand la carte sera un composant et écoutera le bandeau.
-   *
    * @param {string} chemin adresse courante, normalisée
    */
   gabaritBarre(chemin) {
@@ -137,7 +132,7 @@ export class Bandeau extends Composant {
           <a href="/admin" class="bandeau__admin-mini" data-admin hidden>Admin</a>
           <a href="/compte" class="bandeau__profil" aria-label="Mon compte">👤</a>
           <button type="button" class="bandeau__theme" data-action="theme" aria-label="Changer de thème">🌙</button>
-          <button type="button" class="bandeau__burger" id="burgerBtn" data-action="ouvrir" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+          <button type="button" class="bandeau__burger" data-action="ouvrir" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
         </div>
       </nav>`;
   }

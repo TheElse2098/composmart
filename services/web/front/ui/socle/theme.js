@@ -5,9 +5,8 @@
    choix est gardé dans localStorage (`theme` = `dark` ou `light`) et posé
    avant le premier affichage par socle/amorce.js.
 
-   Même clé, mêmes valeurs et même évènement `themechange` que l'ancien
-   assets/js/theme.js : les pages pas encore migrées (la carte et son fond de
-   tuiles) continuent de réagir à une bascule faite depuis le nouveau bandeau.
+   Une bascule prévient la page par l'évènement `themechange` (les graphiques
+   et le fond de carte se redessinent).
    ============================================================================ */
 
 class Theme {

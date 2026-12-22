@@ -244,6 +244,32 @@ ingress:
     # AVANT que la redirection puisse avoir lieu.
     hosts: [composmart.fr, www.composmart.fr]
     secretName: composmart-tls
+  # Politique de contenu (CSP) : ce qu'une page a le droit de charger, et d'où.
+  # Un script glissé dans une page (faille XSS) ne s'exécuterait pas.
+  #   signaler : rien n'est bloqué, les écarts s'affichent dans la console du
+  #              navigateur (F12). À remettre après tout changement de règle.
+  #   bloquer  : la politique s'applique.
+  #   ""       : aucun en-tête.
+  # tests/front/csp.test.mjs compare ces règles à ce que le front utilise.
+  csp:
+    mode: signaler
+    regles:
+      - "default-src 'self'"
+      # Aucun script en ligne ni venu d'ailleurs : c'est la règle qui compte.
+      - "script-src 'self'"
+      # 'unsafe-inline' : attributs style="…" (couleurs d'équipe, jauges), KaTeX, Leaflet.
+      - "style-src 'self' 'unsafe-inline'"
+      # https: les cours et les slides acceptent une image ou un son par adresse ;
+      # la carte prend ses tuiles chez OpenStreetMap. blob: aperçus avant envoi.
+      - "img-src 'self' data: blob: https:"
+      - "media-src 'self' blob: https:"
+      - "font-src 'self'"
+      - "connect-src 'self' https://nominatim.openstreetmap.org"
+      - "frame-src https://www.youtube-nocookie.com https://player.vimeo.com"
+      - "object-src 'none'"
+      - "base-uri 'self'"
+      - "form-action 'self'"
+      - "frame-ancestors 'self'"
   # Ordre important : du plus spécifique au catch-all « / ».
   routes:
     - { path: /api/carte,       service: map-api }
