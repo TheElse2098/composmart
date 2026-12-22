@@ -7,9 +7,6 @@
    images, et il faut connaître la convention de séparateur. Ici on clique ce
    qui existe, et le (+) ne sert qu'à créer ce qui manque.
 
-   Reprend assets/js/tag-picker.js, que la console d'animation utilise encore
-   (phase 10 de la refonte).
-
    Les tags sont normalisés exactement comme côté serveur (minuscules, espaces
    resserrés, 40 caractères) : ce qui est affiché est ce qui sera enregistré.
 

@@ -398,6 +398,8 @@ export class FauxElement {
 class HTMLElement extends FauxElement {}
 class HTMLButtonElement extends HTMLElement {}
 class HTMLAnchorElement extends HTMLElement {}
+class HTMLImageElement extends HTMLElement {}
+class HTMLVideoElement extends HTMLElement {}
 
 /** Champ de saisie : sa valeur est celle qu'on lui donne, sinon son attribut `value`. */
 class HTMLInputElement extends HTMLElement {
@@ -505,6 +507,8 @@ const NATIFS = {
   a: HTMLAnchorElement,
   button: HTMLButtonElement,
   form: HTMLFormElement,
+  img: HTMLImageElement,
+  video: HTMLVideoElement,
   input: HTMLInputElement,
   link: HTMLLinkElement,
   script: HTMLScriptElement,
@@ -683,6 +687,8 @@ export function installerFauxDom() {
   g.HTMLElement = HTMLElement;
   g.HTMLButtonElement = HTMLButtonElement;
   g.HTMLAnchorElement = HTMLAnchorElement;
+  g.HTMLImageElement = HTMLImageElement;
+  g.HTMLVideoElement = HTMLVideoElement;
   g.HTMLInputElement = HTMLInputElement;
   g.HTMLSelectElement = HTMLSelectElement;
   g.HTMLTextAreaElement = HTMLTextAreaElement;

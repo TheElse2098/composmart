@@ -91,7 +91,7 @@ async function enSilence(action) {
 
 /** Monte la console, sondage tenu à la main. */
 async function monterConsole() {
-  dom.aller('/evenements-admin/v2/12');
+  dom.aller('/evenements-admin/12');
   const page = dom.monter('<cs-admin-suivi></cs-admin-suivi>');
   await stabiliser();
   return page;
@@ -113,9 +113,9 @@ afterEach(async () => {
 // ── Outils ──────────────────────────────────────────────────────────────────
 
 test('outils : adresse, lien, couleur, zones à montrer', () => {
-  assert.equal(outils.evenementDe('/evenements-admin/v2/12'), 12);
+  assert.equal(outils.evenementDe('/evenements-admin/12'), 12);
   assert.equal(outils.evenementDe('/evenements-admin/12/'), 12);
-  assert.equal(outils.evenementDe('/evenements-admin/v2'), null);
+  assert.equal(outils.evenementDe('/evenements-admin'), null);
   assert.equal(outils.lienRejoindre('https://composmart.fr', 'ABC123'), 'https://composmart.fr/evenement?code=ABC123');
   assert.equal(outils.couleurSure('#1e6e3e'), '#1e6e3e');
   assert.equal(outils.couleurSure('red; background: url(x)'), null);
@@ -276,7 +276,7 @@ test('animation : avant le démarrage, salle d’attente et lien vers le déroul
   assert.equal(anim.querySelector('.apercu-titre').textContent, "Le parcours n'a pas encore démarré");
   assert.equal(anim.querySelector('.console-pos').textContent, '0 / 3');
   assert.equal(anim.querySelector('.anim-deroule').hidden, false);
-  assert.equal(anim.querySelector('.anim-lien-deroule').getAttribute('href'), '/evenements-admin/v2/12/deroule');
+  assert.equal(anim.querySelector('.anim-lien-deroule').getAttribute('href'), '/evenements-admin/12/deroule');
   assert.equal(anim.querySelector('.anim-deroule-source').textContent, '3 slide(s) dans cet événement.');
   dom.vider();
 
@@ -415,7 +415,7 @@ test('console : projection — classes posées, Échap la quitte ; consulter les
 
 test('console : une adresse qui ne désigne aucun événement', async () => {
   serveur({});
-  dom.aller('/evenements-admin/v2/abc');
+  dom.aller('/evenements-admin/abc');
   const page = dom.monter('<cs-admin-suivi></cs-admin-suivi>');
   await stabiliser();
   assert.equal(page.querySelector('.suivi-contenu .cs-etat--erreur').textContent, '⚠️ Adresse inconnue.');
@@ -634,5 +634,5 @@ test('réglages : cachés, ils suivent le serveur ; banque d’images vide, un l
   await tour();
   assert.equal(reg.querySelector('[name="theme_slides"]').value, 'simpliste');
   await stabiliser();
-  assert.equal(reg.querySelector('.aide-images a').getAttribute('href'), '/evenements-admin/v2/images');
+  assert.equal(reg.querySelector('.aide-images a').getAttribute('href'), '/evenements-admin/images');
 });

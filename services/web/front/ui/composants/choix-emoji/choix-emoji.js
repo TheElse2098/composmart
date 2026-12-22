@@ -6,9 +6,6 @@
    emojis utiles au compostage et aux ateliers viennent en premier, ce qui
    évite de faire défiler 3 000 pictogrammes pour trouver un ver de terre.
 
-   Reprend assets/js/emoji-picker.js, que les vues des ateliers utilisent
-   encore (phase 10 de la refonte).
-
    Le parent lit et pose la valeur par `.value`, et reçoit un évènement
    « input » à chaque changement, clic dans la grille compris :
      <cs-choix-emoji libelle="Emoji"></cs-choix-emoji>

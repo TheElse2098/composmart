@@ -20,7 +20,9 @@
  *   /evenements-admin/parcours       → bibliothèque de parcours
  *   /evenements-admin/parcours/<id>  → éditeur d'un parcours
  *   /evenements-admin/anecdotes      → banque d'anecdotes
- *   /evenements-admin/<id>           → suivi live d'un événement
+ *   /evenements-admin/images         → banque d'images
+ *   /evenements-admin/<id>           → console d'un événement
+ *   /evenements-admin/<id>/deroule   → son déroulé, dans l'éditeur de parcours
  */
 ob_start();
 error_reporting(0);
@@ -52,66 +54,34 @@ if (!preg_match('#^/evenements-admin(/|$)#', (string)$chemin)) introuvable();
 $chemin = trim(preg_replace('#^/evenements-admin#', '', $chemin), '/');
 $seg    = $chemin === '' ? [] : array_map('rawurldecode', explode('/', $chemin));
 
-function rendre($vue, $vars = []) {
+function rendre($vue) {
     $page = VUES . '/' . $vue;
     if (!is_file($page)) introuvable();
-    $html = file_get_contents($page);
-    $json = json_encode($vars, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
-    $html = str_replace('/*__ROUTE__*/', 'window.ROUTE = ' . $json . ';', $html);
     ob_clean();
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: private, no-store');
-    echo $html;
+    echo file_get_contents($page);
     exit;
 }
 
-// /evenements-admin
+// Chaque vue est une coquille : le composant lit dans l'adresse ce qu'il doit
+// montrer (services/web/front/ui/admin/ateliers/).
+
+// /evenements-admin — liste des événements et création
 if (count($seg) === 0) rendre('liste.html');
 
-// Provisoire (refonte du front, phase 10) : les pages migrées, servies à côté
-// des anciennes jusqu'à la bascule. « v2 » n'est jamais un identifiant
-// d'événement (ctype_digit plus bas), aucune adresse existante n'est masquée.
-if ($seg[0] === 'v2') {
-    if (count($seg) === 1) rendre('liste-v2.html');
-    if (count($seg) === 2 && $seg[1] === 'anecdotes') rendre('anecdotes-v2.html');
-    if (count($seg) === 2 && $seg[1] === 'images') rendre('images-v2.html');
-    if (count($seg) === 2 && $seg[1] === 'parcours') rendre('parcours-v2.html');
-    // L'éditeur lit lui-même dans l'adresse ce qu'il édite (plus de window.ROUTE).
-    if (count($seg) === 3 && $seg[1] === 'parcours' && ctype_digit($seg[2])) rendre('parcours-edition-v2.html');
-    if (count($seg) === 3 && ctype_digit($seg[1]) && $seg[2] === 'deroule') rendre('parcours-edition-v2.html');
-    // La console lit elle aussi l'événement dans l'adresse.
-    if (count($seg) === 2 && ctype_digit($seg[1])) rendre('suivi-v2.html');
-    introuvable();
-}
+// Banques partagées par tous les parcours
+if (count($seg) === 1 && $seg[0] === 'anecdotes') rendre('anecdotes.html');
+if (count($seg) === 1 && $seg[0] === 'images') rendre('images.html');
 
-// /evenements-admin/parcours — bibliothèque, et /parcours/<id> — éditeur.
-// Une seule vue pour les deux : window.ROUTE.parcours_id distingue le mode,
-// comme cours.html côté courses-api (mode 'nouveau' / 'edition').
-if ($seg[0] === 'parcours') {
-    if (count($seg) === 1) rendre('parcours.html', ['parcours_id' => null]);
-    if (count($seg) === 2 && ctype_digit($seg[1])) rendre('parcours.html', ['parcours_id' => (int)$seg[1]]);
-    introuvable();
-}
+// Bibliothèque de parcours, et l'éditeur d'un parcours
+if (count($seg) === 1 && $seg[0] === 'parcours') rendre('parcours.html');
+if (count($seg) === 2 && $seg[0] === 'parcours' && ctype_digit($seg[1])) rendre('parcours-edition.html');
 
-// /evenements-admin/anecdotes — banque partagée par tous les parcours
-if ($seg[0] === 'anecdotes' && count($seg) === 1) rendre('anecdotes.html');
-
-// /evenements-admin/images — banque d'illustrations du thème simpliste
-if ($seg[0] === 'images' && count($seg) === 1) rendre('images.html');
-
-// /evenements-admin/<id>
-if (count($seg) === 1 && ctype_digit($seg[0])) {
-    rendre('suivi.html', ['evenement_id' => (int)$seg[0]]);
-}
-
-// /evenements-admin/<id>/deroule — édition du déroulé propre à un événement.
-// C'est la MÊME vue que l'éditeur de parcours : les 15 types de slides, leurs
-// formulaires et leur validation sont identiques, seule la table visée change
-// (evenement_slides au lieu de parcours_slides). En faire une copie garantirait
-// qu'elles divergent au premier type de slide ajouté — la leçon de
-// slide-render.js, qu'on ne repayera pas ici.
-if (count($seg) === 2 && ctype_digit($seg[0]) && $seg[1] === 'deroule') {
-    rendre('parcours.html', ['parcours_id' => null, 'evenement_id' => (int)$seg[0]]);
-}
+// /<id> — console d'un événement ; /<id>/deroule — son déroulé, dans le MÊME
+// éditeur que les parcours : les types de slides, leurs formulaires et leur
+// validation sont identiques, seule la table visée change.
+if (count($seg) === 1 && ctype_digit($seg[0])) rendre('suivi.html');
+if (count($seg) === 2 && ctype_digit($seg[0]) && $seg[1] === 'deroule') rendre('parcours-edition.html');
 
 introuvable();

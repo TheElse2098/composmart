@@ -1,0 +1,48 @@
+/* ============================================================================
+   equipe-atelier.css — <cs-equipe-atelier> : le choix de l'équipe, posé sur
+   la scène de l'atelier. L'écran d'atelier ne défile pas : une longue liste
+   défile donc ici.
+   ============================================================================ */
+
+cs-equipe-atelier {
+  display: block; flex: 1; width: 100%; max-width: 560px; min-height: 0; margin: 0 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+
+  --eq-doux: #4a7a5a;
+  --eq-label: #2c4a34;
+  --eq-fond: #f7fbf8;
+  --eq-bord: #c8dfc8;
+  --eq-second-fond: #eceff1;
+  --eq-second-texte: #607d8b;
+}
+html.dark cs-equipe-atelier {
+  --eq-doux: #7ab88e;
+  --eq-label: #7ab88e;
+  --eq-fond: #1e2d22;
+  --eq-bord: #2d4030;
+  --eq-second-fond: #1e2d22;
+  --eq-second-texte: #9fb0a5;
+}
+
+cs-equipe-atelier .eq-tete { padding: 16px 4px 4px; text-align: center; }
+cs-equipe-atelier .eq-emoji { font-size: 3rem; }
+cs-equipe-atelier .eq-titre { margin-bottom: 12px; color: var(--texte); font-family: var(--police-titre); font-size: 1.35rem; font-weight: 900; }
+cs-equipe-atelier .eq-txt { margin: 12px 0; color: var(--eq-doux); font-size: 1rem; font-weight: 700; line-height: 1.5; text-align: center; }
+cs-equipe-atelier label { display: block; margin-bottom: 6px; color: var(--eq-label); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+cs-equipe-atelier input {
+  display: block; width: 100%; margin-bottom: 15px; padding: 11px 14px; border: 1.5px solid var(--eq-bord); border-radius: 10px; outline: none;
+  background: var(--eq-fond); color: var(--texte); font-family: inherit; font-size: 0.95rem;
+}
+cs-equipe-atelier input:focus { border-color: var(--accent); }
+cs-equipe-atelier .eq-btn {
+  display: block; width: 100%; margin-top: 8px; padding: 13px; border: none; border-radius: 50px; cursor: pointer;
+  background: #1e6e3e; color: #fff; font-family: var(--police-titre); font-size: 1rem; font-weight: 800;
+}
+cs-equipe-atelier .eq-btn.second { background: var(--eq-second-fond); color: var(--eq-second-texte); }
+cs-equipe-atelier .eq-btn:disabled { opacity: 0.5; cursor: default; }
+cs-equipe-atelier .eq-choix {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-bottom: 9px; padding: 13px 16px;
+  border: 2px solid var(--eq-bord); border-left: 6px solid #1e6e3e; border-radius: 14px; cursor: pointer;
+  background: var(--eq-fond); color: var(--texte); font-family: inherit; font-size: 0.97rem; font-weight: 700; text-align: left;
+}
+cs-equipe-atelier .eq-choix:disabled { opacity: 0.6; cursor: default; }
+cs-equipe-atelier .eq-nb { flex: none; opacity: 0.6; }

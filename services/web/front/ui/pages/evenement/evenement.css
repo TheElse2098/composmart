@@ -1,0 +1,135 @@
+/* ============================================================================
+   evenement.css — <cs-evenement> : l'écran des participants d'un atelier.
+
+   Deux allures. Avant l'atelier, une page ordinaire : en-tête et carte
+   blanche. Pendant, la page occupe exactement l'écran et ne défile pas : la
+   scène du thème (.sl-scene) derrière, la carte de slide au milieu, qui défile
+   en elle-même si elle est longue. La charte des cartes est dans
+   styles/slides.css ; le thème vient de data-theme-slide, posé sur la balise.
+   ============================================================================ */
+
+cs-evenement {
+  display: flex; flex-direction: column; align-items: center; width: 100%;
+
+  --ev-ombre: 0 4px 24px rgba(30, 110, 62, 0.10);
+  --ev-carte: #fff;
+  --ev-label: #2c4a34;
+  --ev-champ-fond: #f7fbf8;
+  --ev-champ-bord: #c8dfc8;
+  --ev-champ-actif: #fff;
+  --ev-aide: #7aaa8a;
+  --ev-doux: #4a7a5a;
+  --ev-motif: url('/assets/img/motif-branchage-light.svg');
+  --ev-motif-force: 0.055;
+  --ev-ok-fond: #e8f5e9;
+  --ev-ok-texte: #1e6e3e;
+}
+html.dark cs-evenement {
+  --ev-ombre: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --ev-carte: #1a2b1e;
+  --ev-label: #7ab88e;
+  --ev-champ-fond: #1e2d22;
+  --ev-champ-bord: #2d4030;
+  --ev-champ-actif: #1e2d22;
+  --ev-aide: #5a8a6a;
+  --ev-doux: #7ab88e;
+  --ev-motif: url('/assets/img/motif-branchage-dark.svg');
+  --ev-motif-force: 0.09;
+  --ev-ok-fond: #16291c;
+  --ev-ok-texte: #7fc99a;
+}
+cs-evenement [hidden] { display: none !important; }
+
+/* ── Avant que la page réponde ──
+   Contenu écrit dans la page, remplacé dès que le composant démarre. La
+   seconde phrase n'apparaît que s'il tarde : navigateur trop ancien pour les
+   modules, ou script non reçu. Aucun script n'est nécessaire pour la voir. */
+cs-evenement .evt-secours { padding: 60px 24px; text-align: center; color: var(--ev-doux); font-weight: 700; line-height: 1.6; }
+cs-evenement .evt-secours p + p { margin-top: 14px; opacity: 0; animation: evt-tard 0.4s ease 6s forwards; }
+@keyframes evt-tard { to { opacity: 1; } }
+
+/* ── Carte des formulaires ── */
+cs-evenement .evt-carte {
+  position: relative; overflow: hidden; width: calc(100% - 32px); max-width: 560px; margin: 16px; padding: 26px 22px 28px;
+  border-radius: 20px; background: var(--ev-carte); box-shadow: var(--ev-ombre);
+}
+cs-evenement .evt-carte::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #1e6e3e, #52b788, #a7c957); }
+/* Filigrane du motif maison, très discret. */
+cs-evenement .evt-carte::after {
+  content: ''; position: absolute; right: -30px; bottom: -30px; width: 190px; height: 190px;
+  background: var(--ev-motif) no-repeat center / contain; opacity: var(--ev-motif-force); pointer-events: none; transform: rotate(-12deg);
+}
+cs-evenement form { position: relative; z-index: 1; }
+cs-evenement .evt-champ { margin-bottom: 15px; }
+cs-evenement .evt-champ label {
+  display: block; margin-bottom: 6px; color: var(--ev-label);
+  font-size: 0.76rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+}
+cs-evenement .evt-champ input {
+  display: block; width: 100%; padding: 11px 14px; border: 1.5px solid var(--ev-champ-bord); border-radius: 10px; outline: none;
+  background: var(--ev-champ-fond); color: var(--texte); font-family: inherit; font-size: 0.95rem;
+}
+cs-evenement .evt-champ input:focus { border-color: var(--accent); background: var(--ev-champ-actif); }
+cs-evenement .evt-champ .evt-saisie-code {
+  font-family: var(--police-titre); font-size: 1.6rem; font-weight: 900; letter-spacing: 6px; text-align: center; text-transform: uppercase;
+}
+cs-evenement .evt-aide { margin-top: 5px; color: var(--ev-aide); font-size: 0.75rem; font-weight: 600; line-height: 1.4; }
+cs-evenement .evt-rgpd { margin-top: 12px; color: var(--ev-aide); font-size: 0.75rem; line-height: 1.45; text-align: center; }
+cs-evenement .evt-rgpd a { color: var(--accent); font-weight: 700; }
+cs-evenement .evt-btn {
+  display: block; width: 100%; margin-top: 4px; padding: 13px; border: none; border-radius: 50px; cursor: pointer;
+  background: #1e6e3e; color: #fff; font-family: var(--police-titre); font-size: 1rem; font-weight: 800;
+}
+cs-evenement .evt-btn:hover { opacity: 0.9; }
+cs-evenement .evt-btn:disabled { opacity: 0.5; cursor: default; }
+cs-evenement .evt-fiche { padding: 16px 4px 22px; text-align: center; }
+cs-evenement .evt-resume { margin-top: 6px; color: var(--ev-doux); font-size: 0.92rem; font-weight: 600; }
+cs-evenement .evt-titre { color: var(--texte); font-family: var(--police-titre); font-size: 1.35rem; font-weight: 900; text-align: center; }
+
+cs-evenement .evt-msg { position: relative; z-index: 1; margin-bottom: 14px; padding: 11px 14px; border-radius: 10px; font-size: 0.87rem; font-weight: 700; }
+cs-evenement .evt-msg.ko { background: var(--alerte-fond); color: var(--alerte-texte); }
+cs-evenement .evt-msg.ok { background: var(--ev-ok-fond); color: var(--ev-ok-texte); }
+
+/* ── Barre de l'atelier : pseudo, points, équipe, sortie ── */
+cs-evenement .evt-barre {
+  display: flex; flex: none; align-items: center; gap: 10px; width: 100%; padding: 9px 14px;
+  background: #1e6e3e; color: #fff; font-family: var(--police-titre); font-size: 0.95rem; font-weight: 900;
+}
+cs-evenement .evt-qui { flex: 1; min-width: 0; text-align: center; }
+cs-evenement .evt-eq { font-size: 0.8rem; font-weight: 700; opacity: 0.82; }
+/* Même allure que le simple texte : c'est le crayon qui dit qu'on y touche. */
+cs-evenement button.evt-eq { padding: 0; border: none; background: none; color: inherit; cursor: pointer; font-family: inherit; }
+cs-evenement button.evt-eq:hover { opacity: 1; text-decoration: underline; }
+cs-evenement .evt-quitter {
+  flex: none; padding: 5px 12px; border: none; border-radius: 20px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.18); color: #fff; font-family: inherit; font-size: 0.78rem; font-weight: 800;
+}
+cs-evenement .evt-quitter:hover { background: rgba(255, 255, 255, 0.30); }
+
+/* ── Salle d'attente ── */
+cs-evenement .evt-attente { padding: 16px 4px; text-align: center; }
+cs-evenement .evt-emoji { font-size: 3rem; }
+cs-evenement .evt-txt { margin-top: 12px; color: var(--ev-doux); font-size: 1rem; font-weight: 700; line-height: 1.5; }
+cs-evenement .evt-points { margin-top: 14px; }
+cs-evenement .evt-points span { display: inline-block; width: 9px; height: 9px; margin: 0 3px; border-radius: 50%; background: #52b788; animation: evt-pulse 1.4s infinite; }
+cs-evenement .evt-points span:nth-child(2) { animation-delay: 0.2s; }
+cs-evenement .evt-points span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes evt-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+/* ── L'atelier : exactement l'écran ──
+   dvh et non vh : sur téléphone, vh compte la barre d'adresse rétractable et
+   pousserait les boutons sous le bord. --h-ecran sert aux navigateurs qui
+   ignorent dvh (evenement.js, #suivreHauteur). */
+body.evenement-en-cours { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+body.evenement-en-cours.evenement-h-js { height: var(--h-ecran, 100vh); }
+body.evenement-en-cours cs-pied { display: none; }
+cs-evenement.en-atelier { flex: 1 1 auto; align-items: stretch; min-height: 0; background-attachment: fixed; }
+/* C'est la carte de slide qui porte le décor : celle de la page s'efface. */
+cs-evenement.en-atelier .evt-carte {
+  display: flex; flex: 1 1 auto; flex-direction: column; width: auto; max-width: none; min-height: 0; margin: 12px; padding: 0 0 env(safe-area-inset-bottom, 0px);
+  overflow: visible; border-radius: 0; background: none; box-shadow: none;
+}
+cs-evenement.en-atelier .evt-carte::before,
+cs-evenement.en-atelier .evt-carte::after { display: none; }
+cs-evenement.en-atelier .evt-msg { flex: none; }
+cs-evenement.en-atelier .evt-atelier { display: flex; flex: 1; flex-direction: column; width: 100%; min-height: 0; }

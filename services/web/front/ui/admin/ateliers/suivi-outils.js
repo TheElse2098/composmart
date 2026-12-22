@@ -3,6 +3,10 @@
    affichage : testables sous Node.
    ============================================================================ */
 
+// Partagés avec l'écran des participants (ui/pages/evenement/).
+export { couleurSure } from '../../socle/outils.js';
+export { slideAvecClassement } from '../../composants/slide/rendu-slide.js';
+
 /** Intervalle du sondage de la console : compteurs, réponses et classement
  *  suivent l'atelier sans action de l'animateur. */
 export const SONDAGE_MS = 3000;
@@ -35,15 +39,6 @@ export function lienRejoindre(origine, code) {
 }
 
 /**
- * Une couleur d'équipe utilisable telle quelle dans un style, ou null.
- * @param {unknown} couleur
- * @returns {string | null}
- */
-export function couleurSure(couleur) {
-  return typeof couleur === 'string' && /^#[0-9a-f]{3,8}$/i.test(couleur) ? couleur : null;
-}
-
-/**
  * Le déroulé se retouche-t-il encore ? Seulement avant le démarrage. Le
  * serveur applique la règle complète (il regarde aussi les réponses reçues) ;
  * ici on décide seulement quoi montrer.
@@ -63,15 +58,6 @@ export function derouleOuvert(evt) {
 export function montrerResultats(slide, nbReponses) {
   if (!slide) return false;
   return nbReponses > 0 || NOTATION_MANUELLE.includes(slide.type) || A_BARRES.includes(slide.type);
-}
-
-/**
- * La carte affiche-t-elle un classement vivant (à suivre à chaque sondage) ?
- * @param {{ type: string, contenu?: any } | null} slide
- */
-export function slideAvecClassement(slide) {
-  if (!slide) return false;
-  return slide.type === 'classement' || (slide.type === 'fin' && !!(slide.contenu || {}).afficher_classement);
 }
 
 /**

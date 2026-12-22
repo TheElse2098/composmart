@@ -602,3 +602,13 @@ export function rejouer(bouton) {
   carte.setAttribute('data-anime', '');
   scene.replaceWith(scene.cloneNode(true));
 }
+
+/**
+ * La carte porte-t-elle un classement ? Il faut alors le demander au serveur
+ * avant de la dessiner.
+ * @param {{ type: string, contenu?: any } | null} slide
+ */
+export function slideAvecClassement(slide) {
+  if (!slide) return false;
+  return slide.type === 'classement' || (slide.type === 'fin' && !!(slide.contenu || {}).afficher_classement);
+}

@@ -1,13 +1,10 @@
 /* ============================================================================
-   adresses.js — les adresses des pages d'administration des ateliers.
-
-   Les pages migrées vivent provisoirement sous /evenements-admin/v2, à côté
-   des anciennes, jusqu'à la bascule (phase 10e) : ADRESSE_ATELIERS redevient
-   alors '/evenements-admin', et c'est la seule ligne à changer.
+   adresses.js — les adresses des pages d'administration des ateliers, telles
+   que le contrôleur d'evenements-api les sert (admin-pages/controleur.php).
    ============================================================================ */
 
-/** Racine des pages migrées. */
-export const ADRESSE_ATELIERS = '/evenements-admin/v2';
+/** Racine de l'espace des ateliers. */
+export const ADRESSE_ATELIERS = '/evenements-admin';
 
 export const ADRESSES = Object.freeze({
   liste: ADRESSE_ATELIERS,

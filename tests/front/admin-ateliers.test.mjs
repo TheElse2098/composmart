@@ -56,14 +56,14 @@ test('outils : poids lisible, mots-clés comme le serveur les enregistre, date a
   assert.equal(TAILLE_MAX_IMAGE, 8 * 1024 * 1024);
 });
 
-test('adresses : toutes les pages des ateliers sous /evenements-admin/v2', () => {
-  assert.equal(ADRESSES.liste, '/evenements-admin/v2');
-  assert.equal(ADRESSES.anecdotes, '/evenements-admin/v2/anecdotes');
-  assert.equal(ADRESSES.images, '/evenements-admin/v2/images');
-  assert.equal(ADRESSES.parcours, '/evenements-admin/v2/parcours');
-  assert.equal(ADRESSES.parcoursEdition(3), '/evenements-admin/v2/parcours/3');
-  assert.equal(ADRESSES.deroule(12), '/evenements-admin/v2/12/deroule');
-  assert.equal(ADRESSES.suivi(12), '/evenements-admin/v2/12');
+test('adresses : toutes les pages des ateliers sous /evenements-admin', () => {
+  assert.equal(ADRESSES.liste, '/evenements-admin');
+  assert.equal(ADRESSES.anecdotes, '/evenements-admin/anecdotes');
+  assert.equal(ADRESSES.images, '/evenements-admin/images');
+  assert.equal(ADRESSES.parcours, '/evenements-admin/parcours');
+  assert.equal(ADRESSES.parcoursEdition(3), '/evenements-admin/parcours/3');
+  assert.equal(ADRESSES.deroule(12), '/evenements-admin/12/deroule');
+  assert.equal(ADRESSES.suivi(12), '/evenements-admin/12');
 });
 
 // ── Événements ──────────────────────────────────────────────────────────────
@@ -86,7 +86,7 @@ test('événements : liste, actions proposées selon le statut, texte échappé'
   assert.equal(lignes[0].querySelector('.evt-titre b'), null, 'texte échappé');
   assert.ok(lignes[0].querySelector('.evt-meta').textContent.includes(' · Salle 3 · code '));
   assert.ok(!lignes[1].querySelector('.evt-meta').textContent.includes(' ·  · '), 'lieu vide : pas de séparateur orphelin');
-  assert.equal(lignes[0].querySelector('a.suivi').getAttribute('href'), '/evenements-admin/v2/1');
+  assert.equal(lignes[0].querySelector('a.suivi').getAttribute('href'), '/evenements-admin/1');
   const actions = (/** @type {any} */ l) => l.querySelectorAll('[data-action]').map((/** @type {any} */ b) => b.dataset.action);
   assert.deepEqual(actions(lignes[0]), ['ouvrir', 'annuler', 'supprimer']);
   assert.deepEqual(actions(lignes[1]), ['reprevoir', 'demarrer', 'annuler', 'supprimer']);
@@ -96,7 +96,7 @@ test('événements : liste, actions proposées selon le statut, texte échappé'
   for (const liste of Object.values(ACTIONS_PAR_STATUT)) for (const a of liste) assert.ok(a.action in CONFIRMATIONS);
   // Les liens vers les bibliothèques.
   assert.deepEqual(page.querySelectorAll('.hero-lien').map((/** @type {any} */ a) => a.getAttribute('href')),
-    ['/evenements-admin/v2/parcours', '/evenements-admin/v2/anecdotes', '/evenements-admin/v2/images']);
+    ['/evenements-admin/parcours', '/evenements-admin/anecdotes', '/evenements-admin/images']);
 });
 
 test('événements : les onglets filtrent, celui des supprimés ne propose que la restauration', async () => {

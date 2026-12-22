@@ -140,3 +140,14 @@ export function echanger(liste, i, sens) {
   [copie[i], copie[j]] = [copie[j], copie[i]];
   return copie;
 }
+
+/**
+ * Une couleur venue du serveur (celle d'une équipe), utilisable telle quelle
+ * dans un style, ou null. L'échappement ne suffit pas là : il laisserait
+ * passer « red; background: url(…) ».
+ * @param {unknown} couleur
+ * @returns {string | null}
+ */
+export function couleurSure(couleur) {
+  return typeof couleur === 'string' && /^#[0-9a-f]{3,8}$/i.test(couleur) ? couleur : null;
+}

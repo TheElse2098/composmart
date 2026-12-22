@@ -318,11 +318,11 @@ test('fenêtre : enregistrer — ajout puis modification, refus affiché dans la
 // ── L'éditeur ───────────────────────────────────────────────────────────────
 
 test('éditeur : l’adresse dit ce qu’on édite ; résumé ; place d’une ligne lâchée', () => {
-  assert.deepEqual(cibleDe('/evenements-admin/v2/parcours/7'), { fichier: 'parcours.php', detail: 'detail', cle: 'parcours_id', id: 7, evenement: false });
+  assert.deepEqual(cibleDe('/evenements-admin/parcours/7'), { fichier: 'parcours.php', detail: 'detail', cle: 'parcours_id', id: 7, evenement: false });
   assert.deepEqual(cibleDe('/evenements-admin/parcours/7/'), { fichier: 'parcours.php', detail: 'detail', cle: 'parcours_id', id: 7, evenement: false });
-  assert.deepEqual(cibleDe('/evenements-admin/v2/12/deroule'), { fichier: 'admin.php', detail: 'deroule', cle: 'evenement_id', id: 12, evenement: true });
-  assert.equal(cibleDe('/evenements-admin/v2/parcours'), null);
-  assert.equal(cibleDe('/evenements-admin/v2/parcours/abc'), null);
+  assert.deepEqual(cibleDe('/evenements-admin/12/deroule'), { fichier: 'admin.php', detail: 'deroule', cle: 'evenement_id', id: 12, evenement: true });
+  assert.equal(cibleDe('/evenements-admin/parcours'), null);
+  assert.equal(cibleDe('/evenements-admin/parcours/abc'), null);
 
   assert.equal(resumeDeroule([{ points: 10 }, { points: 0 }, { points: 5 }].map((s, i) => ({ id: i, type: 'quiz', titre: '', contenu: {}, ...s }))), '3 slide(s) · 15 points au total');
   assert.equal(resumeDeroule([], [{ nom: 'Base', nb_slides: 4 }, { nom: 'Quiz', nb_slides: 2 }]), '0 slide(s) · 0 points au total · monté depuis Base (4) + Quiz (2)');
@@ -348,7 +348,7 @@ const PARCOURS = {
 };
 
 test('éditeur de parcours : chargement, lignes, informations, ajout d’une slide', async () => {
-  dom.aller('/evenements-admin/v2/parcours/7');
+  dom.aller('/evenements-admin/parcours/7');
   const reseau = reseauDeBase((adresse) => (adresse === '/api/evenements/parcours.php?action=detail&id=7' ? { corps: structuredClone(PARCOURS) } : null));
   const page = dom.monter('<cs-admin-parcours-edition></cs-admin-parcours-edition>');
   await stabiliser();
@@ -395,7 +395,7 @@ test('éditeur de parcours : chargement, lignes, informations, ajout d’une sli
 });
 
 test('éditeur : flèches, glisser-déposer, suppression ; un ordre refusé revient à celui du serveur', async () => {
-  dom.aller('/evenements-admin/v2/parcours/7');
+  dom.aller('/evenements-admin/parcours/7');
   let refus = false;
   const reseau = reseauDeBase((adresse) => {
     if (adresse === '/api/evenements/parcours.php?action=detail&id=7') return { corps: structuredClone(PARCOURS) };
@@ -449,7 +449,7 @@ test('éditeur : flèches, glisser-déposer, suppression ; un ordre refusé revi
 });
 
 test('déroulé d’un événement démarré : lecture seule, verrou expliqué, retour à l’événement', async () => {
-  dom.aller('/evenements-admin/v2/12/deroule');
+  dom.aller('/evenements-admin/12/deroule');
   const reseau = reseauDeBase((adresse) => (adresse === '/api/evenements/admin.php?action=deroule&id=12'
     ? { corps: { evenement: { id: 12, titre: 'Atelier Mairie', code: 'ABC', statut: 'en_cours' }, slides: structuredClone(PARCOURS.slides), sources: [{ parcours_id: 7, nom: 'Atelier 45 min', nb_slides: 3 }], modifiable: false, verrou: 'L’atelier a démarré.', types: REGISTRE } }
     : null));
@@ -459,7 +459,7 @@ test('déroulé d’un événement démarré : lecture seule, verrou expliqué, 
   assert.equal(page.querySelector('.hero h1').textContent, 'Déroulé — Atelier Mairie');
   assert.equal(page.querySelector('.hero-badge').textContent, '🎬 Déroulé de l’événement');
   assert.equal(page.querySelector('.pe-resume').textContent, '3 slide(s) · 10 points au total · monté depuis Atelier 45 min (3)');
-  assert.equal(page.querySelector('.pe-retour a').getAttribute('href'), '/evenements-admin/v2/12');
+  assert.equal(page.querySelector('.pe-retour a').getAttribute('href'), '/evenements-admin/12');
   assert.equal(page.querySelector('.pe-infos'), null, 'le nom vient de l’événement');
   assert.deepEqual([page.querySelector('.pe-verrou').hidden, page.querySelector('.pe-verrou').textContent], [false, '🔒 L’atelier a démarré.']);
   assert.equal(page.querySelector('.pe-ajout').hidden, true);
@@ -478,14 +478,14 @@ test('déroulé d’un événement démarré : lecture seule, verrou expliqué, 
 });
 
 test('éditeur : une adresse qui ne désigne rien, un déroulé introuvable', async () => {
-  dom.aller('/evenements-admin/v2/parcours/abc');
+  dom.aller('/evenements-admin/parcours/abc');
   reseauDeBase();
   let page = dom.monter('<cs-admin-parcours-edition></cs-admin-parcours-edition>');
   await stabiliser();
   assert.equal(page.querySelector('.pe-slides .cs-etat--erreur').textContent, '⚠️ Adresse inconnue.');
   dom.vider();
 
-  dom.aller('/evenements-admin/v2/parcours/99');
+  dom.aller('/evenements-admin/parcours/99');
   reseauDeBase((adresse) => (adresse.includes('action=detail') ? { corps: { error: 'Parcours introuvable.' } } : null));
   await enSilence(async () => {
     page = dom.monter('<cs-admin-parcours-edition></cs-admin-parcours-edition>');
@@ -515,18 +515,18 @@ test('bibliothèque : liste, création, duplication, suppression', async () => {
   assert.equal(items[0].querySelector('.p-nom').textContent, 'Atelier <45>');
   assert.equal(items[0].querySelector('.p-meta').textContent, '3 slide(s) · 10 pts · Découverte');
   assert.equal(items[1].querySelector('.p-meta').textContent, '0 slide(s) · 0 pts');
-  assert.equal(items[0].querySelector('a.ouvrir').getAttribute('href'), '/evenements-admin/v2/parcours/7');
+  assert.equal(items[0].querySelector('a.ouvrir').getAttribute('href'), '/evenements-admin/parcours/7');
 
   page.querySelector('[name="nom"]').value = ' Nouveau ';
   soumettre(page.querySelector('.parcours-creation'));
   await stabiliser();
   assert.deepEqual(corpsDe(reseau.appels.find((a) => a.adresse.includes('action=creer')).options), { nom: 'Nouveau', description: '' });
-  assert.deepEqual(allees, ['/evenements-admin/v2/parcours/31']);
+  assert.deepEqual(allees, ['/evenements-admin/parcours/31']);
 
   page.querySelector('[data-dupliquer="8"]').click();
   await stabiliser();
   assert.deepEqual(corpsDe(reseau.appels.find((a) => a.adresse.includes('action=dupliquer')).options), { id: '8' });
-  assert.equal(allees.at(-1), '/evenements-admin/v2/parcours/31');
+  assert.equal(allees.at(-1), '/evenements-admin/parcours/31');
 
   // L'ancienne page ne disait rien d'une duplication refusée.
   refusDuplication = true;

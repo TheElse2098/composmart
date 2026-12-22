@@ -1,0 +1,7 @@
+/* ============================================================================
+   slide-atelier.css — <cs-slide-atelier> : la place de la carte dans l'écran.
+   La balise est un .sl-cadre (styles/slides.css) : elle prend toute la zone,
+   et la carte se dimensionne dedans, en largeur comme en hauteur.
+   ============================================================================ */
+
+cs-slide-atelier { display: flex; flex: 1; flex-direction: column; gap: 10px; width: 100%; min-height: 0; }

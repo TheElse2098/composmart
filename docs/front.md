@@ -561,6 +561,17 @@ la page par deux évènements : `avis` (un message en tête de page) et
 en cours de saisie (une note, des noms d'équipe, les réglages) n'est jamais
 réécrit par le sondage.
 
+L'écran des participants (`ui/pages/evenement/`) est fait de `<cs-evenement>`
+(code, pseudo, jeton, sondage), `<cs-slide-atelier>` (la carte, les réponses,
+« Suivant » du parcours individuel) et `<cs-equipe-atelier>`. Trois règles à
+ne pas casser : le jeton reste sous la clé `evt_token` du localStorage et
+n'est oublié que si le participant quitte, si l'atelier est fini ou si le
+serveur ne le connaît plus (jamais sur une coupure réseau) ; l'écran n'est
+redessiné que si `signatureEcran()` change, sinon une réponse en cours de
+saisie disparaîtrait ; une réponse de sondage partie avant une action est
+ignorée. La page garde dans sa balise un texte de secours, lisible sur un
+téléphone trop ancien pour les modules.
+
 Exemple de page découpée en parties : `ui/pages/compte/` — la page
 (`compte.js`) n'affiche que ce qui est simple ; chaque partie qui a son propre
 comportement (`compte-tickets.js`, `compte-reglages.js`, `compte-sortie.js`)
